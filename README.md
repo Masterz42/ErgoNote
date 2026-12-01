@@ -48,7 +48,7 @@
 | Plateforme | Téléchargement direct | Notes |
 |---|---|---|
 | **Windows (`x86_64`)** | [ErgoNote-v2026.11.27-Windows-x86_64.exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe) | Exécutable autonome pour PC scolaire |
-| **macOS (`Apple Silicon`)** | [ErgoNote-v2026.11.26-macOS-arm64.dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-macOS-arm64.dmg) | Build Mac du 26/11 (`v2026.11.26`), compatible avec la `v2026.11.27` · 1er lancement : clic droit puis *Ouvrir* |
+| **macOS (`Apple Silicon`)** | [ErgoNote-v2026.11.27-macOS-arm64.dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-macOS-arm64.dmg) | Glisser dans Applications · 1er lancement : clic droit puis *Ouvrir* |
 | **Android (Smartphone & Tablette)** | [ErgoNote-v2026.11.27-Android.apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Android.apk) | Signé `v1+v2+v3` + Scanner ML Kit + OCR embarqué |
 | **Linux (`x86_64`)** | [Paquet `.deb`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb) · [AppImage portable](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage) · [Archive `.tar.gz`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz) · [Binaire natif](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64) | Paquet Ubuntu/Debian, AppImage, portable ou exécutable direct |
 
