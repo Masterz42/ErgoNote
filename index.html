@@ -813,10 +813,11 @@
         (DYS, TDAH, troubles du graphisme). Fonctionne hors ligne sur ordinateur, tablette et smartphone Android — 100 % gratuit et sans pub.
       </p>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Windows-x86_64.exe">Télécharger Windows (.exe)</a>
+        <a class="btn btn-primary" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe">Télécharger Windows (.exe)</a>
         <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-macOS-arm64.dmg">Télécharger macOS (.dmg)</a>
         <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Android.apk">Télécharger Android (.apk)</a>
         <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb">Paquet Linux (.deb)</a>
+        <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage">AppImage Linux</a>
         <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64">Binaire Linux</a>
         <a class="btn btn-coffee" href="https://ko-fi.com/ergonote" target="_blank" rel="noopener">☕ Offrir un café</a>
         <a class="btn" href="https://github.com/Masterz42/ErgoNote" target="_blank" rel="noopener">Page GitHub</a>
@@ -1021,8 +1022,7 @@
         <div class="dl-card">
           <strong>Windows (64 bits)</strong>
           <span id="winDownloads">Exécutable autonome .exe</span>
-          <a class="btn btn-primary" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Windows-x86_64.exe">Télécharger .exe</a>
-          <span style="font-size:0.78rem; color:var(--muted);">Build PC du 26/11 (<code>v2026.11.26</code>), compatible avec la <code>v2026.11.27</code>.</span>
+          <a class="btn btn-primary" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe">Télécharger .exe</a>
         </div>
         <div class="dl-card">
           <strong>macOS (Apple Silicon)</strong>
@@ -1032,8 +1032,9 @@
         </div>
         <div class="dl-card">
           <strong>Linux (x86_64)</strong>
-          <span id="linuxDownloads">Paquet .deb, archive portable &amp; binaire</span>
+          <span id="linuxDownloads">Paquet .deb, AppImage, archive portable &amp; binaire</span>
           <a class="btn btn-primary" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb">Télécharger .deb</a>
+          <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage">AppImage portable</a>
           <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz">Archive .tar.gz</a>
           <a class="btn" href="https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64">Binaire seul</a>
         </div>
@@ -1190,7 +1191,7 @@
             total += a.download_count || 0;
             if (a.name.includes('Windows')) win += a.download_count || 0;
             if (a.name.includes('macOS') || a.name.endsWith('.dmg')) mac += a.download_count || 0;
-            if (a.name.includes('Linux') || a.name.endsWith('.deb')) lin += a.download_count || 0;
+            if (a.name.includes('Linux') || a.name.endsWith('.deb') || a.name.endsWith('.AppImage')) lin += a.download_count || 0;
             if (a.name.includes('Android')) apk += a.download_count || 0;
           }
         }

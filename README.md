@@ -47,10 +47,10 @@
 
 | Plateforme | Téléchargement direct | Notes |
 |---|---|---|
-| **Windows (`x86_64`)** | [ErgoNote-v2026.11.26-Windows-x86_64.exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Windows-x86_64.exe) | Build PC du 26/11 (`v2026.11.26`), compatible avec la `v2026.11.27` |
+| **Windows (`x86_64`)** | [ErgoNote-v2026.11.27-Windows-x86_64.exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe) | Exécutable autonome pour PC scolaire |
 | **macOS (`Apple Silicon`)** | [ErgoNote-v2026.11.26-macOS-arm64.dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-macOS-arm64.dmg) | Build Mac du 26/11 (`v2026.11.26`), compatible avec la `v2026.11.27` · 1er lancement : clic droit puis *Ouvrir* |
 | **Android (Smartphone & Tablette)** | [ErgoNote-v2026.11.27-Android.apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Android.apk) | Signé `v1+v2+v3` + Scanner ML Kit + OCR embarqué |
-| **Linux (`x86_64`)** | [Paquet `.deb`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb) · [Archive `.tar.gz`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz) · [Binaire natif](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64) | Paquet Ubuntu/Debian, portable ou exécutable direct |
+| **Linux (`x86_64`)** | [Paquet `.deb`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb) · [AppImage portable](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage) · [Archive `.tar.gz`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz) · [Binaire natif](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64) | Paquet Ubuntu/Debian, AppImage, portable ou exécutable direct |
 
 <details>
 <summary><b>Versions précédentes (3 dernières conservées : v2026.11.26, v2026.11.25, v2026.11.24)</b></summary>
@@ -76,7 +76,7 @@ ErgoNote conserve les **3 versions précédentes** en téléchargement direct po
 Conçu pour remplacer les interfaces surchargées par un **classeur numérique calme, lisible et prévisible** en classe comme à la maison :
 
 - **Onglets matières colorés** : repérage visuel immédiat (*Français*, *Mathématiques*, *Histoire-Géo*, *Sciences*, *Anglais*…).
-- **Ruban épuré** : seulement *Accueil* et *Dessin*, sans doublons ni menus techniques perturbants.
+- **Ruban épuré** : un seul onglet *Accueil* unifié, sans doublons ni menus techniques perturbants.
 - **Vraies feuilles A4** : écriture continue sans coupure au milieu de la page, avec ajout automatique d'une feuille suivante (`< Feuille 1 / 2 >`).
 - **100 % hors ligne et local** : aucun compte requis ; vos cours restent dans des dossiers sur votre appareil, avec sauvegarde complète en `.zip` en un clic.
 
