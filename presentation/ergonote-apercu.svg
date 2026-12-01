@@ -29,129 +29,155 @@
   <rect x="114" y="27" width="46" height="22" rx="5" fill="#FFFFFF" opacity="0.16"/>
   <text x="137" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Rétablir</text>
 
-  <text x="490" y="43" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">ErgoNote — Les fractions simples</text>
+  <text x="470" y="43" text-anchor="middle" font-size="13.5" font-weight="700" fill="#FFFFFF">ErgoNote - Les fractions simples</text>
 
-  <rect x="756" y="27" width="84" height="22" rx="11" fill="#FFFFFF" opacity="0.18"/>
-  <text x="798" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Sauvegarde</text>
-  <rect x="846" y="27" width="52" height="22" rx="5" fill="#FFFFFF" opacity="0.18"/>
-  <text x="872" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Thème</text>
-  <rect x="900" y="27" width="44" height="22" rx="5" fill="#FFFFFF" opacity="0.92"/>
-  <text x="922" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#22498E">v2026.11.26</text>
+  <rect x="722" y="27" width="84" height="22" rx="11" fill="#FFFFFF" opacity="0.18"/>
+  <text x="764" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Sauvegarde</text>
+  <rect x="812" y="27" width="50" height="22" rx="5" fill="#FFFFFF" opacity="0.18"/>
+  <text x="837" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#FFFFFF">Thème</text>
+  <rect x="868" y="27" width="76" height="22" rx="5" fill="#FFFFFF" opacity="0.94"/>
+  <text x="906" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#22498E">v2026.11.27</text>
 
-  <!-- Ribbon Tabs (2 clean tabs + Fichier) -->
+  <!-- Ribbon Tabs (Unified Fichier + Accueil) -->
   <rect x="24" y="56" width="932" height="28" fill="#2B59A8"/>
   <text x="58" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="#DCE8FC">Fichier</text>
   <path d="M96 84 V62 Q96 58 100 58 H168 Q172 58 172 62 V84 Z" fill="#F5F7FB"/>
   <text x="134" y="75" text-anchor="middle" font-size="12.5" font-weight="800" fill="#22498E">Accueil</text>
-  <text x="208" y="74" text-anchor="middle" font-size="12.5" font-weight="600" fill="#DCE8FC">Dessin</text>
 
   <!-- Ribbon Content -->
   <rect x="24" y="84" width="932" height="68" fill="#F5F7FB" stroke="#D5DFEE" stroke-width="1"/>
-  <!-- Group 1: Presse-papiers -->
-  <rect x="34" y="92" width="54" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="61" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#2B59A8">Coller</text>
-  <text x="61" y="147" text-anchor="middle" font-size="9.5" fill="#64748B">Presse-papiers</text>
-  <line x1="98" y1="90" x2="98" y2="146" stroke="#D5DFEE"/>
 
-  <!-- Group 2: Texte -->
-  <rect x="108" y="92" width="112" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="118" y="107" font-size="11" font-weight="600" fill="#1E293B">OpenDyslexic TND</text>
-  <rect x="224" y="92" width="32" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="240" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">16</text>
-  <rect x="260" y="92" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="272" y="107" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">G</text>
-  <rect x="288" y="92" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="300" y="107" text-anchor="middle" font-size="11" font-style="italic" fill="#1E293B">I</text>
-  <rect x="316" y="92" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="328" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">x²</text>
-  <rect x="344" y="92" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="356" y="107" text-anchor="middle" font-size="11" font-weight="700" fill="#1E293B">x₂</text>
+  <!-- Group 1: Styles (far left) -->
+  <rect x="32" y="91" width="74" height="14" rx="3" fill="#E8EFFB" stroke="#2F5FB3"/>
+  <text x="38" y="101" font-size="8.5" font-weight="700" fill="#22498E">Grand Titre</text>
+  <rect x="32" y="107" width="74" height="14" rx="3" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="38" y="117" font-size="8.5" font-weight="600" fill="#16A34A">Sous-titre</text>
+  <rect x="32" y="123" width="74" height="14" rx="3" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="38" y="133" font-size="8.5" fill="#1E293B">Texte normal</text>
+  <text x="69" y="148" text-anchor="middle" font-size="9" fill="#64748B">Styles</text>
+  <line x1="112" y1="90" x2="112" y2="146" stroke="#D5DFEE"/>
 
-  <rect x="108" y="118" width="66" height="20" rx="5" fill="#FEF08A" stroke="#EAB308"/>
-  <text x="141" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#713F12">Surligneur</text>
-  <rect x="180" y="118" width="52" height="20" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="206" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">Puces</text>
-  <rect x="236" y="118" width="64" height="20" rx="5" fill="#FFFFFF" stroke="#CFD9E8"/>
-  <text x="268" y="132" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1E293B">Retrait -/+</text>
-  <rect x="304" y="118" width="64" height="20" rx="5" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.5"/>
-  <text x="336" y="132" text-anchor="middle" font-size="10.5" font-weight="800" fill="#22498E">Écrire</text>
-  <text x="238" y="147" text-anchor="middle" font-size="9.5" fill="#64748B">Texte</text>
-  <line x1="378" y1="90" x2="378" y2="146" stroke="#D5DFEE"/>
+  <!-- Group 2: Texte de base (aligned rows, no Retrait -/+, with Write pill) -->
+  <rect x="118" y="91" width="96" height="15" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="124" y="102" font-size="9" font-weight="600" fill="#1E293B">OpenDyslexic</text>
+  <rect x="217" y="91" width="24" height="15" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="229" y="102" text-anchor="middle" font-size="9" font-weight="700" fill="#1E293B">16</text>
+  <rect x="244" y="91" width="18" height="15" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="253" y="102" text-anchor="middle" font-size="9" font-weight="800" fill="#1E293B">G</text>
+  <rect x="265" y="91" width="18" height="15" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="274" y="102" text-anchor="middle" font-size="9" font-style="italic" fill="#1E293B">I</text>
+  <rect x="286" y="91" width="18" height="15" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="295" y="102" text-anchor="middle" font-size="9" text-decoration="underline" fill="#1E293B">S</text>
 
-  <!-- Group 3: Styles -->
-  <rect x="388" y="92" width="84" height="14" rx="3" fill="#E8EFFB" stroke="#2F5FB3"/>
-  <text x="394" y="102" font-size="9" font-weight="700" fill="#22498E">Grand Titre</text>
-  <rect x="388" y="108" width="84" height="14" rx="3" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="394" y="118" font-size="9" font-weight="600" fill="#16A34A">Sous-titre</text>
-  <rect x="388" y="124" width="84" height="14" rx="3" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="394" y="134" font-size="9" fill="#1E293B">Texte normal</text>
-  <text x="430" y="147" text-anchor="middle" font-size="9.5" fill="#64748B">Styles</text>
-  <line x1="482" y1="90" x2="482" y2="146" stroke="#D5DFEE"/>
+  <rect x="118" y="108" width="56" height="14" rx="4" fill="#FEF08A" stroke="#EAB308"/>
+  <text x="146" y="118" text-anchor="middle" font-size="8.5" font-weight="700" fill="#713F12">Surligner</text>
+  <rect x="177" y="108" width="22" height="14" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="188" y="118" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">x²</text>
+  <rect x="202" y="108" width="22" height="14" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="213" y="118" text-anchor="middle" font-size="8.5" font-weight="700" fill="#1E293B">x₂</text>
+  <rect x="227" y="108" width="77" height="14" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="265" y="118" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Couleur texte</text>
 
-  <!-- Group 4: Insérer (fused) -->
-  <rect x="492" y="92" width="44" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="514" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#16A34A">Photo</text>
-  <rect x="541" y="92" width="52" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="567" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2B59A8">Insérer ▾</text>
-  <rect x="598" y="92" width="54" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="625" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2B59A8">Tableau ▾</text>
-  <rect x="657" y="92" width="58" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="686" y="113" text-anchor="middle" font-size="10" font-weight="700" fill="#2B59A8">+ Zone</text>
-  <text x="686" y="125" text-anchor="middle" font-size="10" font-weight="700" fill="#2B59A8">texte</text>
-  <rect x="720" y="92" width="42" height="44" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
-  <text x="741" y="117" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2B59A8">Plus ▾</text>
-  <text x="626" y="147" text-anchor="middle" font-size="9.5" fill="#64748B">Insérer</text>
-  <line x1="772" y1="90" x2="772" y2="146" stroke="#D5DFEE"/>
+  <rect x="118" y="124" width="58" height="14" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="147" y="134" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Puces</text>
+  <rect x="179" y="124" width="58" height="14" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="208" y="134" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Numéros</text>
+  <rect x="240" y="124" width="64" height="14" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.3"/>
+  <text x="272" y="134" text-anchor="middle" font-size="8.5" font-weight="800" fill="#22498E">Écrire</text>
+  <text x="211" y="148" text-anchor="middle" font-size="9" fill="#64748B">Texte de base</text>
+  <line x1="311" y1="90" x2="311" y2="146" stroke="#D5DFEE"/>
 
-  <!-- Group 5: Aide TND -->
-  <rect x="782" y="92" width="54" height="44" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.3"/>
-  <text x="809" y="112" text-anchor="middle" font-size="10" font-weight="700" fill="#22498E">Lire à</text>
-  <text x="809" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#22498E">voix haute</text>
-  <rect x="841" y="92" width="54" height="44" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.3"/>
-  <text x="868" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#22498E">Verrouiller</text>
-  <text x="868" y="124" text-anchor="middle" font-size="9.5" font-weight="700" fill="#22498E">PDF</text>
-  <rect x="900" y="92" width="48" height="44" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.3"/>
-  <text x="924" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#22498E">Règle</text>
-  <text x="924" y="124" text-anchor="middle" font-size="9.5" font-weight="700" fill="#22498E">lecture</text>
-  <text x="865" y="147" text-anchor="middle" font-size="9.5" fill="#64748B">Aide TND</text>
+  <!-- Group 3: Insérer (2x2 drawing grid + Emojis + Labo + Photo/Tableau/+Zone/Plus) -->
+  <rect x="317" y="91" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="339" y="105" text-anchor="middle" font-size="8.5" font-weight="700" fill="#2B59A8">Stylo ▾</text>
+  <rect x="364" y="91" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="386" y="105" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Gomme</text>
+  <rect x="317" y="116" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="339" y="130" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Formes</text>
+  <rect x="364" y="116" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="386" y="130" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Annuler</text>
 
-  <!-- Section Tabs Bar (Subject tabs) -->
-  <rect x="24" y="152" width="932" height="32" fill="#2B59A8"/>
-  <path d="M36 184 V162 Q36 158 40 158 H118 Q122 158 122 162 V184 Z" fill="#FFFFFF"/>
-  <rect x="36" y="158" width="86" height="4" rx="2" fill="#2563EB"/>
-  <text x="79" y="175" text-anchor="middle" font-size="12" font-weight="800" fill="#1E293B">Français</text>
+  <rect x="412" y="91" width="44" height="47" rx="7" fill="#FFFBEB" stroke="#F59E0B"/>
+  <text x="434" y="112" text-anchor="middle" font-size="11">😊</text>
+  <text x="434" y="129" text-anchor="middle" font-size="8.5" font-weight="700" fill="#92400E">Émojis</text>
 
-  <rect x="128" y="158" width="114" height="26" rx="5" fill="#FFFFFF" opacity="0.22"/>
-  <rect x="128" y="158" width="114" height="4" rx="2" fill="#22C55E"/>
-  <text x="185" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Mathématiques</text>
+  <rect x="460" y="91" width="42" height="47" rx="7" fill="#F0FDF4" stroke="#22C55E"/>
+  <text x="481" y="112" text-anchor="middle" font-size="11">⚗️</text>
+  <text x="481" y="129" text-anchor="middle" font-size="8.5" font-weight="700" fill="#166534">Labo</text>
 
-  <rect x="248" y="158" width="104" height="26" rx="5" fill="#FFFFFF" opacity="0.22"/>
-  <rect x="248" y="158" width="104" height="4" rx="2" fill="#F97316"/>
-  <text x="300" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Histoire-Géo</text>
+  <rect x="506" y="91" width="40" height="47" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="526" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#16A34A">Photo</text>
+  <rect x="550" y="91" width="46" height="47" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="573" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2B59A8">Tableau</text>
+  <rect x="600" y="91" width="46" height="47" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="623" y="113" text-anchor="middle" font-size="9" font-weight="700" fill="#2B59A8">+ Zone</text>
+  <text x="623" y="125" text-anchor="middle" font-size="9" font-weight="700" fill="#2B59A8">texte</text>
+  <rect x="650" y="91" width="38" height="47" rx="7" fill="#FFFFFF" stroke="#D5DFEE"/>
+  <text x="669" y="118" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2B59A8">Plus ▾</text>
+  <text x="502" y="148" text-anchor="middle" font-size="9" fill="#64748B">Insérer</text>
+  <line x1="694" y1="90" x2="694" y2="146" stroke="#D5DFEE"/>
 
-  <rect x="358" y="158" width="84" height="26" rx="5" fill="#FFFFFF" opacity="0.22"/>
-  <rect x="358" y="158" width="84" height="4" rx="2" fill="#A855F7"/>
-  <text x="400" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Sciences</text>
+  <!-- Group 4: Aide TND -->
+  <rect x="700" y="91" width="48" height="47" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.2"/>
+  <text x="724" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#22498E">Lire à</text>
+  <text x="724" y="124" text-anchor="middle" font-size="9" font-weight="700" fill="#22498E">voix</text>
+  <rect x="752" y="91" width="44" height="47" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.2"/>
+  <text x="774" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#22498E">Règle</text>
+  <text x="774" y="124" text-anchor="middle" font-size="9" font-weight="700" fill="#22498E">lecture</text>
+  <text x="748" y="148" text-anchor="middle" font-size="9" fill="#64748B">Aide TND</text>
+  <line x1="802" y1="90" x2="802" y2="146" stroke="#D5DFEE"/>
 
-  <rect x="448" y="158" width="80" height="26" rx="5" fill="#FFFFFF" opacity="0.22"/>
-  <rect x="448" y="158" width="80" height="4" rx="2" fill="#FACC15"/>
-  <text x="488" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Anglais</text>
+  <!-- Group 5: Mise en page (Big Onglets + 2x2 grid) -->
+  <rect x="808" y="91" width="46" height="47" rx="7" fill="#E1ECFE" stroke="#2F5FB3" stroke-width="1.3"/>
+  <text x="831" y="118" text-anchor="middle" font-size="9.5" font-weight="800" fill="#22498E">Onglets</text>
+  <rect x="858" y="91" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="880" y="105" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Lignes ▾</text>
+  <rect x="905" y="91" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="927" y="105" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Couleur</text>
+  <rect x="858" y="116" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="880" y="130" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Papier ▾</text>
+  <rect x="905" y="116" width="44" height="22" rx="4" fill="#FFFFFF" stroke="#CFD9E8"/>
+  <text x="927" y="130" text-anchor="middle" font-size="8.5" font-weight="600" fill="#1E293B">Simple</text>
+  <text x="878" y="148" text-anchor="middle" font-size="9" fill="#64748B">Mise en page</text>
 
-  <text x="546" y="175" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">+</text>
+  <!-- Section Tabs Bar (Subject tabs, enlarged 36px look) -->
+  <rect x="24" y="152" width="932" height="34" fill="#2B59A8"/>
+  <path d="M36 186 V161 Q36 157 40 157 H122 Q126 157 126 161 V186 Z" fill="#FFFFFF"/>
+  <rect x="36" y="157" width="90" height="4.5" rx="2" fill="#2563EB"/>
+  <text x="81" y="176" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E293B">Français</text>
+
+  <rect x="132" y="157" width="118" height="29" rx="5" fill="#FFFFFF" opacity="0.22"/>
+  <rect x="132" y="157" width="118" height="4.5" rx="2" fill="#22C55E"/>
+  <text x="191" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Mathématiques</text>
+
+  <rect x="256" y="157" width="106" height="29" rx="5" fill="#FFFFFF" opacity="0.22"/>
+  <rect x="256" y="157" width="106" height="4.5" rx="2" fill="#F97316"/>
+  <text x="309" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Histoire-Géo</text>
+
+  <rect x="368" y="157" width="88" height="29" rx="5" fill="#FFFFFF" opacity="0.22"/>
+  <rect x="368" y="157" width="88" height="4.5" rx="2" fill="#A855F7"/>
+  <text x="412" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Sciences</text>
+
+  <rect x="462" y="157" width="82" height="29" rx="5" fill="#FFFFFF" opacity="0.22"/>
+  <rect x="462" y="157" width="82" height="4.5" rx="2" fill="#FACC15"/>
+  <text x="503" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FFFFFF">Anglais</text>
+
+  <rect x="552" y="159" width="24" height="24" rx="6" fill="#FFFFFF" opacity="0.22"/>
+  <text x="564" y="176" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">+</text>
 
   <!-- Left Pages Sidebar + A4 Sheet Canvas -->
-  <rect x="24" y="184" width="180" height="346" fill="#FAFBFD" stroke="#D5DFEE"/>
-  <rect x="34" y="196" width="160" height="32" rx="7" fill="#E5EEFC" stroke="#BFD4FA"/>
-  <text x="44" y="216" font-size="12" font-weight="700" fill="#22498E">Cours du jour</text>
-  <text x="44" y="248" font-size="12" font-weight="600" fill="#475569">Exercices PDF</text>
-  <text x="44" y="276" font-size="12" font-weight="600" fill="#475569">Fiche mémo</text>
+  <rect x="24" y="186" width="180" height="344" fill="#FAFBFD" stroke="#D5DFEE"/>
+  <rect x="34" y="198" width="160" height="32" rx="7" fill="#E5EEFC" stroke="#BFD4FA"/>
+  <text x="44" y="218" font-size="12" font-weight="700" fill="#22498E">Cours du jour</text>
+  <text x="44" y="250" font-size="12" font-weight="600" fill="#475569">Exercices PDF</text>
+  <text x="44" y="278" font-size="12" font-weight="600" fill="#475569">Fiche mémo</text>
 
   <!-- Canvas background -->
-  <rect x="204" y="184" width="752" height="346" fill="#EDF2F8"/>
+  <rect x="204" y="186" width="752" height="344" fill="#EDF2F8"/>
 
   <!-- Full A4 Sheet #1 -->
-  <rect x="244" y="196" width="672" height="292" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
-  <rect x="245" y="197" width="670" height="290" fill="url(#ruled)"/>
+  <rect x="244" y="198" width="672" height="290" rx="3" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+  <rect x="245" y="199" width="670" height="288" fill="url(#ruled)"/>
 
   <!-- Page Title & Course Content -->
   <text x="272" y="226" font-size="20" font-weight="800" fill="#0F172A">Les fractions simples</text>
@@ -168,10 +194,10 @@
   <line x1="245" y1="308" x2="915" y2="308" stroke="#2F5FB3" stroke-opacity="0.7" stroke-width="1.5"/>
   <text x="272" y="299" font-size="13.5" font-weight="700" fill="#1E293B">Règle de lecture : le dénominateur indique en combien de parts on partage.</text>
 
-  <!-- Locked PDF Exercise Preview inside A4 -->
-  <rect x="272" y="324" width="420" height="92" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="5 3"/>
-  <text x="288" y="346" font-size="12" font-weight="700" fill="#334155">Exercice PDF verrouillé en fond (écriture sans déplacement)</text>
-  <text x="288" y="370" font-size="12.5" fill="#1E293B">Tableau de conversion : 1 km = 1 000 m = 100 000 cm</text>
+  <!-- Framed & customizable text box (v2026.11.27 feature) -->
+  <rect x="272" y="324" width="420" height="92" rx="8" fill="#EEF4FF" stroke="#2F5FB3" stroke-width="2"/>
+  <text x="288" y="346" font-size="12" font-weight="700" fill="#22498E">Zone de texte encadrée (contour, fond doux &amp; bords étirables)</text>
+  <text x="288" y="370" font-size="12.5" fill="#1E293B">À retenir : 1/2 = une moitié · 1/4 = un quart</text>
   <path d="M 288 394 Q 320 382 355 395 T 430 392" stroke="#2563EB" stroke-width="2.5" fill="none" stroke-linecap="round"/>
 
   <!-- Bottom-right footer on Sheet 1 -->
@@ -185,17 +211,17 @@
 
   <!-- Floating TTS Play/Pause/Fin bar -->
   <g filter="url(#shadow)">
-    <rect x="646" y="204" width="254" height="32" rx="9" fill="#FFFFFF" stroke="#2F5FB3" stroke-width="1.5"/>
-    <text x="660" y="224" font-size="11" font-weight="700" fill="#1E293B">Lecture</text>
-    <rect x="710" y="210" width="70" height="20" rx="5" fill="#E6EEFC"/>
-    <text x="745" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22498E">Reprendre</text>
-    <rect x="786" y="210" width="52" height="20" rx="5" fill="#E6EEFC"/>
-    <text x="812" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22498E">Pause</text>
-    <rect x="844" y="210" width="44" height="20" rx="5" fill="#FEE2E2"/>
-    <text x="866" y="224" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">Fin</text>
+    <rect x="646" y="206" width="254" height="32" rx="9" fill="#FFFFFF" stroke="#2F5FB3" stroke-width="1.5"/>
+    <text x="660" y="226" font-size="11" font-weight="700" fill="#1E293B">Lecture</text>
+    <rect x="710" y="212" width="70" height="20" rx="5" fill="#E6EEFC"/>
+    <text x="745" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22498E">Reprendre</text>
+    <rect x="786" y="212" width="52" height="20" rx="5" fill="#E6EEFC"/>
+    <text x="812" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#22498E">Pause</text>
+    <rect x="844" y="212" width="44" height="20" rx="5" fill="#FEE2E2"/>
+    <text x="866" y="226" text-anchor="middle" font-size="10.5" font-weight="700" fill="#B91C1C">Fin</text>
   </g>
 
-  <!-- Status Bar (No CommonMark/HTML jargon!) -->
+  <!-- Status Bar (with word count + sheets + zoom) -->
   <path d="M24 530 H956 V548 Q956 560 944 560 H36 Q24 560 24 548 Z" fill="#F5F7FB" stroke="#D5DFEE"/>
   <text x="42" y="549" font-size="11" font-weight="600" fill="#64748B">Enregistré</text>
   <line x1="112" y1="536" x2="112" y2="554" stroke="#CBD5E1"/>
@@ -206,8 +232,10 @@
   <text x="245" y="549" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">&gt;</text>
   <rect x="264" y="535" width="66" height="20" rx="4" fill="#E6EEFC" stroke="#93C5FD"/>
   <text x="297" y="549" text-anchor="middle" font-size="11" font-weight="700" fill="#22498E">+ Feuille</text>
+  <line x1="340" y1="536" x2="340" y2="554" stroke="#CBD5E1"/>
+  <text x="352" y="549" font-size="11" font-weight="600" fill="#64748B">24 mots</text>
   <rect x="772" y="535" width="22" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <text x="783" y="549" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">−</text>
+  <text x="783" y="549" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">-</text>
   <line x1="802" y1="545" x2="872" y2="545" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/>
   <circle cx="837" cy="545" r="4.5" fill="#FFFFFF" stroke="#2F5FB3" stroke-width="1.8"/>
   <rect x="880" y="535" width="22" height="20" rx="4" fill="#FFFFFF" stroke="#CBD5E1"/>
