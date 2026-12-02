@@ -276,6 +276,21 @@ impl eframe::App for Shell {
                 crate::bridge::BridgeEvent::VoiceDictated(text) => self.app.finish_android_dictation(text),
                 crate::bridge::BridgeEvent::ReleaseJson(json) => self.app.apply_release_json(&json, "android"),
                 crate::bridge::BridgeEvent::TtsDone => self.app.mark_tts_done(),
+                crate::bridge::BridgeEvent::TtsWordChar(utf16_pos) => {
+                    self.app.mark_tts_char_offset(utf16_pos);
+                    ctx.request_repaint();
+                }
+                crate::bridge::BridgeEvent::MouseWheel { x, y, dx, dy } => {
+                    raw_input.events.push(egui::Event::PointerMoved(egui::pos2(x / pixels_per_point, y / pixels_per_point)));
+                    raw_input.events.push(egui::Event::MouseWheel {
+                        unit: egui::MouseWheelUnit::Line,
+                        delta: egui::vec2(dx * 3.0, dy * 3.0),
+                        modifiers: egui::Modifiers::NONE,
+                        phase: egui::TouchPhase::Move,
+                        source: egui::MouseWheelSource::Unknown,
+                    });
+                    ctx.request_repaint();
+                }
                 crate::bridge::BridgeEvent::ImeParagraph { sync_gen, text, sel_start_utf16, sel_end_utf16 } => {
                     self.handle_ime_paragraph(ctx, sync_gen, text, sel_start_utf16, sel_end_utf16);
                 }
@@ -353,14 +368,14 @@ impl eframe::App for Shell {
         if self.app.take_android_update_check_request() {
             crate::bridge::check_for_updates(&self.window);
         }
-        if let Some(text) = self.app.take_speech_request() {
-            let (locale, rate) = self.app.speech_locale_and_rate();
-            crate::bridge::speak_tts(&self.window, &text, locale, rate);
-        }
         if let Some(cmd) = self.app.take_speech_cmd()
             && matches!(cmd, "stop" | "pause")
         {
             crate::bridge::stop_tts(&self.window);
+        }
+        if let Some(text) = self.app.take_speech_request() {
+            let (locale, rate) = self.app.speech_locale_and_rate();
+            crate::bridge::speak_tts(&self.window, &text, locale, rate);
         }
         // Prevent egui-winit from calling winit's decorView soft-input toggle, which fights our
         // ImeProxyView in ErgoNoteActivity.

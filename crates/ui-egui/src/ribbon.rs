@@ -27,6 +27,8 @@ pub const FONT_SIZES: [u8; 16] = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 
 pub const TABLE_TAB: &str = "Table";
 /// Shown when an image / PDF printout is on the page (selected or locked in background).
 pub const IMAGE_TAB: &str = "Image";
+/// Shown when a section is active so color, rename, delete, and creation stay 1 click away.
+pub const SECTION_TAB: &str = "Matière";
 
 /// What a ribbon control asks the window to do.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -251,6 +253,14 @@ pub enum Act {
     TextColor(Option<ergonote_model::NodeColor>),
     /// Change text highlight background colour (`None` clears highlighting).
     HighlightColor(Option<ergonote_model::NodeColor>),
+    /// Change the active section tab colour (`None` restores the theme accent).
+    SectionColor(Option<ergonote_model::NodeColor>),
+    /// Open the rename dialog for the active section.
+    RenameSection,
+    /// Open the delete confirmation dialog for the active section.
+    DeleteSection,
+    /// Create a new section beside the active one.
+    NewSection,
     /// The user picked another tab.
     Tab(String),
 }
@@ -600,6 +610,10 @@ pub struct View<'a> {
     pub pressure_available: bool,
     /// A page is open for page-specific History commands.
     pub has_page: bool,
+    /// A section is active, enabling the contextual `Matière` ribbon tab.
+    pub has_section: bool,
+    /// Colour of the active section tab (`None` = theme accent).
+    pub section_colour: Option<ergonote_model::NodeColor>,
     /// The open page was marked unread by hand (issue #291).
     pub page_marked_unread: bool,
     /// The Format Painter is holding formatting to put on the next words picked.
@@ -643,7 +657,7 @@ const GROUP_NAME_Y: f32 = 11.0;
 pub fn show(ui: &mut Ui, tab: &str, source: bool, view: &View<'_>, format: Option<PageFormat>, t: &Tokens) -> Vec<Act> {
     let mut acts = Vec::new();
     ui.add_space(3.0);
-    let chosen = resolve_tab(tab, source, view.in_table, view.has_image);
+    let chosen = resolve_tab(tab, source, view.in_table, view.has_image, view.has_section);
     // A tab with many groups is wider than a narrow window: the Draw tab alone has eleven,
     // as OneNote's does. Rather than clipping the last of them, the groups scroll sideways.
     // A mouse drag must not scroll: the controls here are clicked and dragged themselves, and a
@@ -674,6 +688,7 @@ pub fn show(ui: &mut Ui, tab: &str, source: bool, view: &View<'_>, format: Optio
                 match chosen {
                     TABLE_TAB => table_tab(ui, view, t, &mut acts),
                     IMAGE_TAB => image_tab(ui, view, t, &mut acts),
+                    SECTION_TAB => section_tab(ui, view, t, &mut acts),
                     SOURCE_TAB => source_tab(ui, format, t, &mut acts),
                     _ => home_tab(ui, view, t, &mut acts),
                 }
@@ -756,7 +771,7 @@ fn overflow_arrows<R>(ui: &mut Ui, out: &egui::scroll_area::ScrollAreaOutput<R>,
 }
 
 /// The tab that is really shown: contextual tabs disappear when their context ends.
-pub fn resolve_tab(tab: &str, source: bool, in_table: bool, has_image: bool) -> &str {
+pub fn resolve_tab(tab: &str, source: bool, in_table: bool, has_image: bool, has_section: bool) -> &str {
     if tab == SOURCE_TAB && !source {
         return "Home";
     }
@@ -766,7 +781,15 @@ pub fn resolve_tab(tab: &str, source: bool, in_table: bool, has_image: bool) -> 
     if tab == IMAGE_TAB && !has_image {
         return "Home";
     }
-    if TABS.contains(&tab) || (tab == SOURCE_TAB && source) || (tab == TABLE_TAB && in_table) || (tab == IMAGE_TAB && has_image) {
+    if tab == SECTION_TAB && !has_section {
+        return "Home";
+    }
+    if TABS.contains(&tab)
+        || (tab == SOURCE_TAB && source)
+        || (tab == TABLE_TAB && in_table)
+        || (tab == IMAGE_TAB && has_image)
+        || (tab == SECTION_TAB && has_section)
+    {
         tab
     } else {
         "Home"
@@ -774,8 +797,11 @@ pub fn resolve_tab(tab: &str, source: bool, in_table: bool, has_image: bool) -> 
 }
 
 /// Every tab that can be chosen now.
-pub fn tabs(source: bool, in_table: bool, has_image: bool) -> Vec<&'static str> {
+pub fn tabs(source: bool, in_table: bool, has_image: bool, has_section: bool) -> Vec<&'static str> {
     let mut v = TABS.to_vec();
+    if has_section {
+        v.push(SECTION_TAB);
+    }
     if in_table {
         v.push(TABLE_TAB);
     }
@@ -792,13 +818,23 @@ pub fn tabs(source: bool, in_table: bool, has_image: bool) -> Vec<&'static str> 
 /// Office. The chosen tab is a raised tab in the ribbon's own colour that runs down into the
 /// ribbon below it; the others are white writing on the band, lit when the pointer is over
 /// one.
-pub fn tab_names(ui: &mut Ui, tab: &str, source: bool, in_table: bool, has_image: bool, collapsed: bool, t: &Tokens, acts: &mut Vec<Act>) {
+pub fn tab_names(
+    ui: &mut Ui,
+    tab: &str,
+    source: bool,
+    in_table: bool,
+    has_image: bool,
+    has_section: bool,
+    collapsed: bool,
+    t: &Tokens,
+    acts: &mut Vec<Act>,
+) {
     // Folded, no tab is the raised one: there is no ribbon under it to run into.
-    let chosen = if collapsed { "" } else { resolve_tab(tab, source, in_table, has_image) };
+    let chosen = if collapsed { "" } else { resolve_tab(tab, source, in_table, has_image, has_section) };
     {
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.add_space(4.0);
-        let names = std::iter::once(FILE_TAB).chain(tabs(source, in_table, has_image));
+        let names = std::iter::once(FILE_TAB).chain(tabs(source, in_table, has_image, has_section));
         for name in names {
             let selected = name == chosen;
             let display_name = crate::tl!(name);
@@ -2839,6 +2875,73 @@ fn image_tab(ui: &mut Ui, view: &View<'_>, t: &Tokens, acts: &mut Vec<Act>) {
     });
 }
 
+/// Contextual Section (`Matière`) tab: direct one-click swatches for the section colour,
+/// plus Rename, Delete, and New Section without needing right-click on any OS.
+fn section_tab(ui: &mut Ui, view: &View<'_>, t: &Tokens, acts: &mut Vec<Act>) {
+    let dark = t.editor.r() < 128;
+    let enabled = ui.is_enabled();
+    let swatch = |ui: &mut Ui, c: ergonote_model::NodeColor| -> bool {
+        let here = view.section_colour == Some(c);
+        let (rect, resp) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+        let (r, g, b) = c.swatch_rgb(dark);
+        let fill = Color32::from_rgb(r, g, b);
+        let painter = ui.painter();
+        painter.rect_filled(rect, 7.0, fill);
+        let stroke = if here {
+            egui::Stroke::new(2.5, t.strong)
+        } else if resp.hovered() {
+            egui::Stroke::new(1.5, t.text)
+        } else {
+            egui::Stroke::new(1.0, t.faint)
+        };
+        painter.rect_stroke(rect, 7.0, stroke, egui::StrokeKind::Inside);
+        let label = crate::tl!(c.label());
+        resp.widget_info(move || egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, here, label));
+        resp.on_hover_text(label).clicked()
+    };
+    group(ui, crate::tl_id!("ui.colour"), t, |ui| {
+        ui.horizontal_top(|ui| {
+            ui.vertical(|ui| {
+                ui.add_space(6.0);
+                ui.spacing_mut().item_spacing = vec2(5.0, 6.0);
+                let all = ergonote_model::NodeColor::ALL;
+                ui.horizontal(|ui| {
+                    for c in &all[..all.len() / 2] {
+                        if swatch(ui, *c) {
+                            acts.push(Act::SectionColor(Some(*c)));
+                        }
+                    }
+                });
+                ui.horizontal(|ui| {
+                    for c in &all[all.len() / 2..] {
+                        if swatch(ui, *c) {
+                            acts.push(Act::SectionColor(Some(*c)));
+                        }
+                    }
+                });
+            });
+            ui.vertical(|ui| {
+                ui.add_space(16.0);
+                let is_default = view.section_colour.is_none();
+                if table_grid_btn(ui, 78.0, None, None, "Défaut", "Rétablir la couleur par défaut de la matière", is_default, t).clicked() {
+                    acts.push(Act::SectionColor(None));
+                }
+            });
+        });
+    });
+    group(ui, SECTION_TAB, t, |ui| {
+        if big(ui, Icon::Page, crate::tl_id!("ui.rename"), crate::tl_id!("ui.student_rename_section_tip"), t).clicked() {
+            acts.push(Act::RenameSection);
+        }
+        if compact_delete_btn(ui, "Supprimer la matière active", "Supprimer la matière", t).clicked() {
+            acts.push(Act::DeleteSection);
+        }
+        if big(ui, Icon::Folder, crate::tl_id!("ui.student_new_section"), crate::tl_id!("ui.student_new_section_tip"), t).clicked() {
+            acts.push(Act::NewSection);
+        }
+    });
+}
+
 /// Page setup and compact view controls placed at the right end of Home.
 fn page_setup_group(ui: &mut Ui, view: &View<'_>, t: &Tokens, acts: &mut Vec<Act>) {
     group(ui, crate::tl_id!("ui.page_setup"), t, |ui| {
@@ -2969,26 +3072,31 @@ mod tests {
     #[test]
     fn the_tabs_are_office_like_and_source_comes_and_goes() {
         // Owner decision, 2026-11-27: Draw was folded into Home > Insérer, leaving Home + contextual tabs.
-        assert_eq!(tabs(false, false, false), vec!["Home"]);
-        assert_eq!(tabs(true, false, false), vec!["Home", "Source"]);
-        assert_eq!(resolve_tab("Insert", false, false, false), "Home");
-        assert_eq!(resolve_tab("Draw", false, false, false), "Home", "Draw was folded into Home");
-        assert_eq!(resolve_tab("View", false, false, false), "Home", "the View tab was folded into Home");
-        assert_eq!(resolve_tab("Source", true, false, false), "Source");
-        assert_eq!(resolve_tab("Source", false, false, false), "Home", "the Source tab goes when the source pane does");
-        assert_eq!(resolve_tab("Nonsense", false, false, false), "Home");
-        assert_eq!(resolve_tab("", true, false, false), "Home");
+        assert_eq!(tabs(false, false, false, false), vec!["Home"]);
+        assert_eq!(tabs(false, false, false, true), vec!["Home", "Matière"]);
+        assert_eq!(tabs(true, false, false, false), vec!["Home", "Source"]);
+        assert_eq!(resolve_tab("Insert", false, false, false, false), "Home");
+        assert_eq!(resolve_tab("Draw", false, false, false, false), "Home", "Draw was folded into Home");
+        assert_eq!(resolve_tab("View", false, false, false, false), "Home", "the View tab was folded into Home");
+        assert_eq!(resolve_tab("Source", true, false, false, false), "Source");
+        assert_eq!(resolve_tab("Source", false, false, false, false), "Home", "the Source tab goes when the source pane does");
+        assert_eq!(resolve_tab("Nonsense", false, false, false, false), "Home");
+        assert_eq!(resolve_tab("", true, false, false, false), "Home");
+
+        // The Section (`Matière`) tab appears whenever a section is active.
+        assert_eq!(resolve_tab("Matière", false, false, false, true), "Matière");
+        assert_eq!(resolve_tab("Matière", false, false, false, false), "Home");
 
         // The Table tab goes with the caret: it is offered only while the caret is in a
         // table, and leaving one takes the tab and its commands away.
-        assert_eq!(tabs(false, true, false), vec!["Home", "Table"]);
-        assert_eq!(resolve_tab("Table", false, true, false), "Table");
-        assert_eq!(resolve_tab("Table", false, false, false), "Home", "out of the table, out of the tab");
+        assert_eq!(tabs(false, true, false, false), vec!["Home", "Table"]);
+        assert_eq!(resolve_tab("Table", false, true, false, false), "Table");
+        assert_eq!(resolve_tab("Table", false, false, false, false), "Home", "out of the table, out of the tab");
 
         // The Image tab appears when an image / PDF is on the page.
-        assert_eq!(tabs(false, false, true), vec!["Home", "Image"]);
-        assert_eq!(resolve_tab("Image", false, false, true), "Image");
-        assert_eq!(resolve_tab("Image", false, false, false), "Home");
+        assert_eq!(tabs(false, false, true, false), vec!["Home", "Image"]);
+        assert_eq!(resolve_tab("Image", false, false, true, false), "Image");
+        assert_eq!(resolve_tab("Image", false, false, false, false), "Home");
     }
 
     #[test]
@@ -3023,6 +3131,18 @@ mod tests {
                 assert_eq!(draw(tab, source), Vec::new(), "{tab} asked for something nobody clicked");
             }
         }
+    }
+
+    #[test]
+    fn section_tab_draws_compactly_without_panicking() {
+        let t = Theme::DEFAULT.tokens();
+        let ctx = egui::Context::default();
+        let mut acts = Vec::new();
+        let mut out = ctx.run_ui(egui::RawInput::default(), |ui| {
+            acts = show(ui, SECTION_TAB, false, &View { has_section: true, zoom_percent: 100, ..View::default() }, Some(PageFormat::Html), &t);
+        });
+        out.textures_delta.clear();
+        assert_eq!(acts, Vec::new());
     }
 
     #[test]

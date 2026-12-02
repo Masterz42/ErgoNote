@@ -1271,3 +1271,6 @@
 @id	ui.student_image_group	Image
 @id	ui.student_section_tabs	Tabs
 @id	ui.student_section_tabs_tip	Show subject tabs in a horizontal bar under the ribbon
+@id	ui.student_rename_section_tip	Rename the active section
+@id	ui.student_new_section	New\nsection
+@id	ui.student_new_section_tip	Create a new section

@@ -4,7 +4,7 @@ members = ["crates/*", "apps/*", "android", "ios", "xtask", "docs/demo/scripts"]
 default-members = ["crates/*", "apps/ergonote", "apps/ergonote-cli", "apps/ergonote-setup", "xtask"]
 
 [workspace.package]
-version = "2026.11.27"
+version = "2026.12.2"
 edition = "2024"
 rust-version = "1.95"
 license = "LicenseRef-ErgoNote-Freeware"
@@ -23,7 +23,9 @@ ergonote-import = { path = "crates/import" }
 ergonote-store = { path = "crates/store" }
 ergonote-engine = { path = "crates/engine" }
 ergonote-mcp = { path = "crates/mcp" }
+ergonote-ffi = { path = "crates/ffi" }
 ergonote-ui-egui = { path = "crates/ui-egui" }
+uniffi = { version = "0.33", default-features = false, features = ["macro-scaffolding"] }
 craft-i18n = { git = "https://github.com/storytold/craft-libs", rev = "92d392cff132eaf53e13afff77f38b5c11b73aa0" }
 
 # Versions match the sibling Craft apps (storytold/wordcraft).

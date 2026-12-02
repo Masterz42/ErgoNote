@@ -1781,6 +1781,128 @@ mod section_tabs_bar_tests {
     }
 
     #[test]
+    fn section_tab_context_menu_offers_rename_and_opens_dialog() {
+        let t = ergonote_store::testing::TempDir::new("section-tabs-ctx-rename");
+        let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
+        settings.set("privacy_welcome_seen", "true").expect("settings");
+        let mut session = Session::new(&t.path().join("notebooks"), settings).expect("session");
+        let sample = ergonote_engine::sample::create_sample(&mut session, None).expect("sample");
+        let sec_dir = sample.html_page.parent().expect("section").to_path_buf();
+        let section_title = ergonote_store::tree::read_node(&sec_dir).expect("sec info").title;
+
+        let mut app = ErgoNoteApp::new(session);
+        app.open_path(&sample.html_page.to_string_lossy());
+
+        let mut h: H = egui_kittest::Harness::builder()
+            .with_size(vec2(1280.0, 800.0))
+            .with_accessibility_check(false)
+            .build_ui_state(|ui, app: &mut ErgoNoteApp| app.show(ui), app);
+        for _ in 0..3 {
+            h.step();
+        }
+        use egui_kittest::kittest::Queryable as _;
+        let tab = h.get_by_label(&section_title);
+        tab.click_secondary();
+        for _ in 0..2 {
+            h.step();
+        }
+        let rename_row = h.query_by_label("Renommer la matière…").expect("rename option in section tab context menu");
+        rename_row.click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(
+            matches!(&h.state().dialog, Some(Dialog::Rename { path, title }) if path == &sec_dir && title == &section_title),
+            "expected Dialog::Rename for section"
+        );
+    }
+
+    #[test]
+    fn section_ribbon_tab_renames_recolors_and_deletes_active_section() {
+        let t = ergonote_store::testing::TempDir::new("section-ribbon-tab");
+        let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
+        settings.set("privacy_welcome_seen", "true").expect("settings");
+        let mut session = Session::new(&t.path().join("notebooks"), settings).expect("session");
+        let sample = ergonote_engine::sample::create_sample(&mut session, None).expect("sample");
+        let sec_dir = sample.html_page.parent().expect("section").to_path_buf();
+        let section_title = ergonote_store::tree::read_node(&sec_dir).expect("sec info").title;
+
+        let mut app = ErgoNoteApp::new(session);
+        app.open_path(&sample.html_page.to_string_lossy());
+
+        let mut h: H = egui_kittest::Harness::builder()
+            .with_size(vec2(1280.0, 800.0))
+            .with_accessibility_check(false)
+            .build_ui_state(|ui, app: &mut ErgoNoteApp| app.show(ui), app);
+        for _ in 0..3 {
+            h.step();
+        }
+        use egui_kittest::kittest::Queryable as _;
+        assert!(!h.state().section_tab_active, "Matière tab must stay hidden until a section tab is clicked");
+        // Clicking the active section tab opens the contextual Matière tab at the top.
+        h.get_by_label(&section_title).click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(h.state().section_tab_active);
+        assert_eq!(h.state().ribbon_tab, ribbon::SECTION_TAB);
+
+        let blue_label = crate::tl!(ergonote_model::NodeColor::Blue.label()).to_string();
+        h.get_by_label(&blue_label).click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert_eq!(ergonote_store::tree::read_node(&sec_dir).expect("sec").color, Some(ergonote_model::NodeColor::Blue));
+
+        h.get_by_label(crate::tl_id!("ui.rename")).click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(
+            matches!(&h.state().dialog, Some(Dialog::Rename { path, title }) if path == &sec_dir && title == &section_title),
+            "expected Dialog::Rename from Matière tab"
+        );
+        h.state_mut().dialog = None;
+        for _ in 0..2 {
+            h.step();
+        }
+
+        h.get_by_label("Supprimer la matière").click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(matches!(&h.state().dialog, Some(Dialog::Delete { path, .. }) if path == &sec_dir), "expected Dialog::Delete from Matière tab");
+        h.state_mut().dialog = None;
+        for _ in 0..2 {
+            h.step();
+        }
+
+        // Clicking inside the page to write removes the contextual Matière tab.
+        let page_pt = h.state().page_rect.expect("page_rect").center();
+        h.input_mut().events.extend([
+            egui::Event::PointerMoved(page_pt),
+            egui::Event::PointerButton { pos: page_pt, button: egui::PointerButton::Primary, pressed: true, modifiers: egui::Modifiers::NONE },
+            egui::Event::PointerButton { pos: page_pt, button: egui::PointerButton::Primary, pressed: false, modifiers: egui::Modifiers::NONE },
+        ]);
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(!h.state().section_tab_active);
+        assert_eq!(h.state().ribbon_tab, "Home");
+
+        // Re-opening via the active section tab, then clicking `Écrire` (`InkPointer::Write`), also removes it.
+        h.get_by_label(&section_title).click();
+        for _ in 0..2 {
+            h.step();
+        }
+        assert!(h.state().section_tab_active);
+        assert_eq!(h.state().ribbon_tab, ribbon::SECTION_TAB);
+        h.state_mut().ribbon_act(ribbon::Act::InkPointer(ribbon::Pointer::Write));
+        assert!(!h.state().section_tab_active);
+        assert_eq!(h.state().ribbon_tab, "Home");
+    }
+
+    #[test]
     fn section_tabs_reorder_persists_new_order() {
         let t = ergonote_store::testing::TempDir::new("section-tabs-reorder");
         let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
@@ -2038,6 +2160,11 @@ mod section_tabs_bar_tests {
         let _ = app.apply_ime_paragraph(&ctx, "Debut b".to_string(), 7, 7).expect("b");
         let _ = app.apply_ime_paragraph(&ctx, "Debut **bonjour**".to_string(), 15, 15).expect("bonjour");
         assert!(app.apply_ime_enter(&ctx));
+
+        // 1b. When a word-prediction item is selected, IME Enter yields so prediction_keys validates it.
+        app.prediction_selected = Some(0);
+        assert!(!app.apply_ime_enter(&ctx), "IME Enter must yield when a prediction suggestion is highlighted");
+        app.prediction_selected = None;
 
         let ed = app.editor.as_ref().expect("ed");
         let caret = ed.caret.as_ref().expect("caret on next block");
@@ -3138,5 +3265,121 @@ mod section_tabs_bar_tests {
             "first RELEASE_NOTES entry ({:?}) must document the current workspace version {expected_tag}",
             notes[0].0
         );
+    }
+}
+
+#[cfg(test)]
+mod ipad_keyboard_tests {
+    use super::*;
+
+    fn caret_rect() -> egui::Rect {
+        egui::Rect::from_min_size(egui::pos2(40.0, 120.0), egui::vec2(2.0, 18.0))
+    }
+
+    #[test]
+    fn ipad_latches_the_software_keyboard_while_the_page_is_written_on() {
+        // Nothing is forced before egui itself asks for the keyboard.
+        assert_eq!(keyboard_ime_latch(None, false, true, Some(caret_rect())), (None, false));
+
+        // egui asks for the keyboard: its request is published and latched.
+        let egui_request = egui::output::IMEOutput {
+            purpose: egui::IMEPurpose::Normal,
+            rect: caret_rect(),
+            cursor_rect: caret_rect(),
+            should_interrupt_composition: false,
+        };
+        let (request, latched) = keyboard_ime_latch(Some(egui_request), false, true, Some(caret_rect()));
+        let request = request.expect("the page keeps the request egui published");
+        assert_eq!(request.cursor_rect, caret_rect());
+        assert_eq!(request.purpose, egui::IMEPurpose::Normal);
+        assert!(latched, "the request must stay latched");
+
+        // The edited line left the drawn area and egui stopped asking: the latch keeps the
+        // keyboard up, so the show/hide loop cannot start.
+        let (kept, still_latched) = keyboard_ime_latch(None, true, true, Some(caret_rect()));
+        assert_eq!(kept, Some(request));
+        assert!(still_latched);
+
+        // The page can no longer be written on: the keyboard may go away.
+        assert_eq!(keyboard_ime_latch(None, true, false, Some(caret_rect())), (None, false));
+        assert_eq!(keyboard_ime_latch(None, false, false, None), (None, false));
+
+        // A request egui published for a dialog field keeps its own purpose and releases the latch.
+        let password = egui::output::IMEOutput {
+            purpose: egui::IMEPurpose::Password,
+            rect: egui::Rect::NOTHING,
+            cursor_rect: egui::Rect::NOTHING,
+            should_interrupt_composition: false,
+        };
+        assert_eq!(keyboard_ime_latch(Some(password), true, false, None), (Some(password), false));
+    }
+
+    #[test]
+    fn ipad_latches_the_keyboard_even_without_a_known_caret_rectangle() {
+        let (request, latched) = keyboard_ime_latch(None, true, true, None);
+        assert_eq!(request.expect("writing still asks for the keyboard").cursor_rect, egui::Rect::NOTHING);
+        assert!(latched);
+    }
+
+    #[test]
+    fn pixel_landscape_uses_compact_mobile_layout_and_leaves_space_for_page() {
+        let t = ergonote_store::testing::TempDir::new("pixel-landscape");
+        let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
+        settings.set("privacy_welcome_seen", "true").expect("settings");
+        let notebooks_dir = t.path().join("notebooks");
+        let mut session = Session::new(&notebooks_dir, settings).expect("session");
+        let sample = ergonote_engine::sample::create_sample(&mut session, None).expect("sample");
+
+        let mut app = ErgoNoteApp::new(session).with_simple_mobile(false);
+        app.open_path(&sample.html_page.to_string_lossy());
+        app.full_page = true;
+
+        let mut h: egui_kittest::Harness<'static, ErgoNoteApp> = egui_kittest::Harness::builder()
+            .with_size(vec2(915.0, 412.0))
+            .with_accessibility_check(false)
+            .build_ui_state(|ui, app: &mut ErgoNoteApp| app.show(ui), app);
+        for _ in 0..3 {
+            h.step();
+        }
+        let state = h.state();
+        assert!(state.compact, "Pixel landscape (915x412) must stay compact");
+        assert!(state.is_simple_mobile(), "Pixel landscape must keep mobile UI");
+        assert!(state.band_bottom < 45.0, "expected slim landscape top band, got {}", state.band_bottom);
+        let page_h = state.page_rect.map(|r| r.height()).unwrap_or(0.0);
+        assert!(page_h > 280.0, "expected generous page height in Pixel landscape, got {page_h}");
+    }
+
+    #[test]
+    fn speak_text_clears_pending_stop_cmd_so_mobile_tts_does_not_cancel_itself() {
+        let t = ergonote_store::testing::TempDir::new("tts-pending-cmd");
+        let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
+        settings.set("privacy_welcome_seen", "true").expect("settings");
+        let notebooks_dir = t.path().join("notebooks");
+        let session = Session::new(&notebooks_dir, settings).expect("session");
+        let mut app = ErgoNoteApp::new(session).with_simple_mobile(true);
+
+        app.speak_text_with_speed("Bonjour les amis.");
+        assert_eq!(app.take_speech_request().as_deref(), Some("Bonjour les amis."));
+        assert_eq!(app.take_speech_cmd(), None);
+    }
+
+    #[test]
+    fn mark_tts_char_offset_advances_highlight_across_utf16_text() {
+        let t = ergonote_store::testing::TempDir::new("tts-range-sync");
+        let settings = ergonote_store::Settings::at(t.path().join("settings.toml"));
+        settings.set("privacy_welcome_seen", "true").expect("settings");
+        let notebooks_dir = t.path().join("notebooks");
+        let session = Session::new(&notebooks_dir, settings).expect("session");
+        let mut app = ErgoNoteApp::new(session).with_simple_mobile(true);
+
+        app.speak_text_with_speed("Été chaud à Paris.");
+        app.mark_tts_char_offset(0);
+        assert_eq!(app.tts_sync_snapshot().1, Some(0));
+
+        app.mark_tts_char_offset(4);
+        assert_eq!(app.tts_sync_snapshot().1, Some(1));
+
+        app.mark_tts_char_offset(12);
+        assert_eq!(app.tts_sync_snapshot().1, Some(3));
     }
 }

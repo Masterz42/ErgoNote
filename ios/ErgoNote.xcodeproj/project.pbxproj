@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		E46000010000000000000001 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = E46000020000000000000001 /* main.m */; };
 		E46000010000000000000002 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E46000020000000000000002 /* Assets.xcassets */; };
+		E46000010000000000000003 /* ErgoNoteBridge.m in Sources */ = {isa = PBXBuildFile; fileRef = E46000020000000000000005 /* ErgoNoteBridge.m */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -16,6 +17,7 @@
 		E46000020000000000000002 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		E46000020000000000000003 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		E46000020000000000000004 /* ErgoNote.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ErgoNote.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E46000020000000000000005 /* ErgoNoteBridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ErgoNoteBridge.m; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,6 +43,7 @@
 			isa = PBXGroup;
 			children = (
 				E46000020000000000000001 /* main.m */,
+				E46000020000000000000005 /* ErgoNoteBridge.m */,
 				E46000020000000000000002 /* Assets.xcassets */,
 				E46000020000000000000003 /* Info.plist */,
 			);
@@ -120,6 +123,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E46000010000000000000001 /* main.m in Sources */,
+				E46000010000000000000003 /* ErgoNoteBridge.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -182,6 +186,12 @@
 					"-framework",
 					UniformTypeIdentifiers,
 					"-framework",
+					PhotosUI,
+					"-framework",
+					Vision,
+					"-framework",
+					VisionKit,
+					"-framework",
 					AVFoundation,
 					"-framework",
 					AudioToolbox,
@@ -236,6 +246,12 @@
 					CoreFoundation,
 					"-framework",
 					UniformTypeIdentifiers,
+					"-framework",
+					PhotosUI,
+					"-framework",
+					Vision,
+					"-framework",
+					VisionKit,
 					"-framework",
 					AVFoundation,
 					"-framework",

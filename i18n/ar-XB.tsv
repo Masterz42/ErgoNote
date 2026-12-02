@@ -1271,3 +1271,6 @@
 @id	ui.zoom_in	[[RLI]]$$$Zoom In@@@[[PDI]]
 @id	ui.zoom_out	[[RLI]]$$$Zoom Out@@@[[PDI]]
 @id	ui.zoom_to_100	[[RLI]]$$$Zoom to 100%@@@[[PDI]]
+@id	ui.student_rename_section_tip	[[RLI]]$$$Rename the active section@@@[[PDI]]
+@id	ui.student_new_section	[[RLI]]$$$New\nsection@@@[[PDI]]
+@id	ui.student_new_section_tip	[[RLI]]$$$Create a new section@@@[[PDI]]

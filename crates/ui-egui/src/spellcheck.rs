@@ -223,46 +223,74 @@ fn build_lexicon(lang: SpellLang) -> Lexicon {
                     lex.hunspell = spellbook::Dictionary::new(&aff_text, &text).ok();
                 }
             }
-            for (line_idx, raw) in text.lines().enumerate() {
-                if is_hunspell && line_idx == 0 && raw.trim().chars().all(|c| c.is_ascii_digit()) {
-                    continue;
-                }
-                let mut parts = raw.split(['/', '\t', ' ']);
-                let cleaned = parts.next().unwrap_or("").trim();
-                let flags = parts.next().unwrap_or("");
-                if cleaned.chars().count() < 2 || cleaned.chars().count() > 32 || !cleaned.chars().all(|c| c.is_alphabetic() || c == '-') {
-                    continue;
-                }
-                if cleaned.ends_with('-') || cleaned.starts_with('-') {
-                    continue;
-                }
-                push_word(&mut lex, cleaned, os_base_rank.saturating_add(os_added));
-                os_added = os_added.saturating_add(1);
-                if is_hunspell && !flags.is_empty() && !cleaned.contains('-') {
-                    if flags.contains('S') || flags.contains('s') {
-                        let plural = format!("{cleaned}s");
-                        push_word(&mut lex, &plural, os_base_rank.saturating_add(os_added));
-                        os_added = os_added.saturating_add(1);
-                    }
-                    if flags.contains('X') {
-                        let plural_x = format!("{cleaned}x");
-                        push_word(&mut lex, &plural_x, os_base_rank.saturating_add(os_added));
-                        os_added = os_added.saturating_add(1);
-                    }
-                    if flags.contains('F') && lang == SpellLang::Fr {
-                        for form in [format!("{cleaned}e"), format!("{cleaned}s"), format!("{cleaned}es")] {
-                            push_word(&mut lex, &form, os_base_rank.saturating_add(os_added));
-                            os_added = os_added.saturating_add(1);
-                        }
-                    }
-                }
-                if os_added >= max_os_words {
-                    break;
+            ingest_dict_text(&mut lex, lang, &text, is_hunspell, os_base_rank, &mut os_added, max_os_words);
+        }
+    }
+    if lang == SpellLang::Fr
+        && lex.hunspell.is_none()
+        && let Some((aff_text, dic_text)) = load_embedded_french_hunspell()
+    {
+        lex.hunspell = spellbook::Dictionary::new(&aff_text, &dic_text).ok();
+        ingest_dict_text(&mut lex, lang, &dic_text, true, os_base_rank, &mut os_added, max_os_words);
+    }
+    lex
+}
+
+fn ingest_dict_text(lex: &mut Lexicon, lang: SpellLang, text: &str, is_hunspell: bool, os_base_rank: u32, os_added: &mut u32, max_os_words: u32) {
+    for (line_idx, raw) in text.lines().enumerate() {
+        if *os_added >= max_os_words {
+            break;
+        }
+        if is_hunspell && line_idx == 0 && raw.trim().chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let mut parts = raw.split(['/', '\t', ' ']);
+        let cleaned = parts.next().unwrap_or("").trim();
+        let flags = parts.next().unwrap_or("");
+        if cleaned.chars().count() < 2 || cleaned.chars().count() > 32 || !cleaned.chars().all(|c| c.is_alphabetic() || c == '-') {
+            continue;
+        }
+        if cleaned.ends_with('-') || cleaned.starts_with('-') {
+            continue;
+        }
+        push_word(lex, cleaned, os_base_rank.saturating_add(*os_added));
+        *os_added = os_added.saturating_add(1);
+        if is_hunspell && !flags.is_empty() && !cleaned.contains('-') {
+            if flags.contains('S') || flags.contains('s') {
+                let plural = format!("{cleaned}s");
+                push_word(lex, &plural, os_base_rank.saturating_add(*os_added));
+                *os_added = os_added.saturating_add(1);
+            }
+            if flags.contains('X') {
+                let plural_x = format!("{cleaned}x");
+                push_word(lex, &plural_x, os_base_rank.saturating_add(*os_added));
+                *os_added = os_added.saturating_add(1);
+            }
+            if flags.contains('F') && lang == SpellLang::Fr {
+                for form in [format!("{cleaned}e"), format!("{cleaned}s"), format!("{cleaned}es")] {
+                    push_word(lex, &form, os_base_rank.saturating_add(*os_added));
+                    *os_added = os_added.saturating_add(1);
                 }
             }
         }
     }
-    lex
+}
+
+static EMBEDDED_FR_HUNSPELL_ZIP: &[u8] = include_bytes!("../../../assets/dicts/fr_FR.zip");
+
+fn load_embedded_french_hunspell() -> Option<(String, String)> {
+    use std::io::Read as _;
+    let cursor = std::io::Cursor::new(EMBEDDED_FR_HUNSPELL_ZIP);
+    let mut archive = zip::ZipArchive::new(cursor).ok()?;
+    let mut read_entry = |name: &str| -> Option<String> {
+        let mut file = archive.by_name(name).ok()?;
+        let mut buf = Vec::new();
+        file.read_to_end(&mut buf).ok()?;
+        Some(decode_dict_bytes(&buf))
+    };
+    let aff = read_entry("fr.aff")?;
+    let dic = read_entry("fr.dic")?;
+    Some((aff, dic))
 }
 
 fn push_word(lex: &mut Lexicon, word: &str, freq_rank: u32) {
@@ -3805,5 +3833,37 @@ mod tests {
         assert_eq!(lt_issues.len(), 1);
         assert_eq!(lt_issues[0].original, "parle");
         assert_eq!(lt_issues[0].suggestions, vec!["parlons", "parlions"]);
+    }
+
+    #[test]
+    fn embedded_french_hunspell_recognizes_science_sentence_without_os_dicts() {
+        let mut lex = Lexicon {
+            exact_lower: HashSet::new(),
+            ascii_map: HashMap::new(),
+            prefix1_map: HashMap::new(),
+            prefix2_map: HashMap::new(),
+            delete_map: HashMap::new(),
+            entries: Vec::new(),
+            hunspell: None,
+        };
+        for (idx, word) in builtin_words(SpellLang::Fr).iter().enumerate() {
+            push_word(&mut lex, word, u32::try_from(idx).unwrap_or(u32::MAX));
+        }
+        let (aff, dic) = load_embedded_french_hunspell().expect("embedded fr_FR.zip");
+        lex.hunspell = spellbook::Dictionary::new(&aff, &dic).ok();
+        assert!(lex.hunspell.is_some(), "embedded Hunspell dictionary must parse");
+        let mut added = 0u32;
+        ingest_dict_text(&mut lex, SpellLang::Fr, &dic, true, 10_000, &mut added, 250_000);
+        assert!(added > 50_000, "expected full French dictionary ingestion, got {added}");
+
+        for ok_word in ["le", "pôle", "positif", "du", "circuit", "se", "branche", "sur", "côté", "plus"] {
+            assert!(is_known_word(&lex, SpellLang::Fr, ok_word), "expected '{ok_word}' to be accepted offline without OS dicts");
+        }
+        let page = PageModel::from_sources(&lex, SpellLang::Fr, "", "");
+        let empty_ctx = WordCtx { prev2: None, prev: None, after_apostrophe: false, page: &page };
+        let sircuit_fixes = suggest_words(&lex, SpellLang::Fr, "sircuit", true, &empty_ctx, 5);
+        assert!(sircuit_fixes.iter().any(|w| w == "circuit"), "expected 'circuit' suggestion for 'sircuit', got {sircuit_fixes:?}");
+        let pozitif_fixes = suggest_words(&lex, SpellLang::Fr, "pozitif", true, &empty_ctx, 5);
+        assert!(pozitif_fixes.iter().any(|w| w == "positif"), "expected 'positif' suggestion for 'pozitif', got {pozitif_fixes:?}");
     }
 }

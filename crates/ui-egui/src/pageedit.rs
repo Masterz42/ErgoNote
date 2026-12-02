@@ -44,6 +44,18 @@ pub fn caret_screen_pos_id() -> egui::Id {
     egui::Id::new("pageedit-caret-screen-pos")
 }
 
+/// Last bottom safe-area inset seen by the frame, used on iPadOS to notice the software
+/// keyboard opening and keep the edited line in view.
+pub fn keyboard_inset_id() -> egui::Id {
+    egui::Id::new("pageedit-keyboard-inset")
+}
+
+/// Whether the frame already asked iPadOS for the software keyboard, so the request can be kept
+/// alive while the page is written on instead of following the focused field frame by frame.
+pub fn keyboard_ime_latch_id() -> egui::Id {
+    egui::Id::new("pageedit-keyboard-ime-latch")
+}
+
 /// Active read-aloud word target (`(block_index, caret_char_range, drawn_byte_range)`) painted
 /// directly onto the written page words instead of in a separate strip.
 pub fn tts_highlight_id() -> egui::Id {
@@ -3233,8 +3245,8 @@ pub fn show_blocks(
                 match link {
                     Some(href) => changed.link = Some(href),
                     None if touch_nav => {
+                        let at = hit_pos.map(|p| char_under(ui, &block, &resp, p, t, page));
                         if touch_trigger.is_some() || resp.double_clicked() {
-                            let at = hit_pos.map(|p| char_under(ui, &block, &resp, p, t, page));
                             let text = text_for_caret(blocks, i);
                             if let Some(char_pos) = at
                                 && let Some((start, end)) = word_range_at_char(&text, char_pos)
@@ -3244,6 +3256,10 @@ pub fn show_blocks(
                             } else {
                                 action = Some(Action::MoveTo(i, at));
                             }
+                        } else if resp.clicked() {
+                            action = Some(Action::MoveTo(i, at));
+                        }
+                        if action.is_some() {
                             let now = ui.input(|inp| inp.time);
                             request_center_on_caret(ui.ctx(), i, now);
                             ui.scroll_to_rect(resp.rect.expand2(vec2(0.0, 28.0)), Some(egui::Align::Center));

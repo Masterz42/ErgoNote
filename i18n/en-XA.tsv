@@ -1271,3 +1271,6 @@
 @id	ui.zoom_in	$$$Zoom In@@@
 @id	ui.zoom_out	$$$Zoom Out@@@
 @id	ui.zoom_to_100	$$$Zoom to 100%@@@
+@id	ui.student_rename_section_tip	$$$Rename the active section@@@
+@id	ui.student_new_section	$$$New\nsection@@@
+@id	ui.student_new_section_tip	$$$Create a new section@@@

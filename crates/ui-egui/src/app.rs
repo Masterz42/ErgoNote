@@ -411,6 +411,33 @@ fn insert_space_overlay(ctx: &Context, visible: egui::Rect, t: &Tokens) -> Optio
     done
 }
 
+/// The IME request a frame must publish on iPadOS, and whether that request stays latched.
+///
+/// The page text is an `egui::TextEdit`, so egui asks for the on-screen keyboard only while that
+/// widget has focus. When the keyboard opens, its bottom inset shrinks the page, the edited line
+/// can fall outside the drawn area, egui drops the focus, the request disappears, egui-winit hides
+/// the keyboard, the line comes back and the cycle repeats. On an iPad Air with a Logitech
+/// keyboard that produced 328 keyboard show/hide pairs in 50 seconds. Once egui has asked for the
+/// keyboard, the request is kept alive while the page can still be written on, so the keyboard is
+/// never closed and the loop cannot start. A request egui published itself is never replaced, so
+/// dialog and search fields keep their own IME purpose.
+pub fn keyboard_ime_latch(
+    egui_request: Option<egui::output::IMEOutput>,
+    latched: bool,
+    wants_keyboard: bool,
+    caret_rect: Option<egui::Rect>,
+) -> (Option<egui::output::IMEOutput>, bool) {
+    if egui_request.is_some() {
+        return (egui_request, wants_keyboard);
+    }
+    if latched && wants_keyboard {
+        let rect = caret_rect.unwrap_or(egui::Rect::NOTHING);
+        let request = egui::output::IMEOutput { purpose: egui::IMEPurpose::Normal, rect, cursor_rect: rect, should_interrupt_composition: false };
+        return (Some(request), true);
+    }
+    (None, false)
+}
+
 /// Overlay for placing a new floating text box anywhere on the page (including on top of a PDF or picture).
 fn insert_textbox_overlay(ctx: &Context, visible: egui::Rect, t: &Tokens, zoom: f32) -> Option<egui::Pos2> {
     let id = Id::new("insert-textbox-tool");
@@ -1028,7 +1055,7 @@ struct TtsWordCue {
     #[cfg_attr(not(target_os = "windows"), allow(dead_code))]
     char_start: usize,
     start_sec: f32,
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     end_sec: f32,
     block: Option<usize>,
     caret_chars: (usize, usize),
@@ -1270,8 +1297,8 @@ pub struct FileDownload {
     pub bytes: Vec<u8>,
 }
 
-/// Non-blocking action queued when an Android native document picker completes.
-#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+/// Non-blocking action queued when a mobile native document picker completes.
+#[cfg_attr(not(any(target_os = "android", target_os = "ios")), allow(dead_code))]
 enum AndroidPickKind {
     Picture(PathBuf),
     BoardPhoto(PathBuf),
@@ -1335,6 +1362,8 @@ pub struct ErgoNoteApp {
     split_panes: bool,
     /// Show a horizontal bar of section tabs (Français, Maths...) below the ribbon.
     section_tabs_bar: bool,
+    /// Whether the contextual `Matière` ribbon tab is currently offered at the top.
+    section_tab_active: bool,
     /// Section currently being dragged horizontally in the section tabs bar.
     dragging_section_tab: Option<PathBuf>,
     /// Lock PDF / image containers in background against accidental drag/resize.
@@ -1621,6 +1650,7 @@ impl ErgoNoteApp {
             selected: None,
             split_panes: session_split || session_section_tabs,
             section_tabs_bar: session_section_tabs,
+            section_tab_active: false,
             dragging_section_tab: None,
             lock_images: session_lock_images,
             dys_spaced: session_dys_spaced,
@@ -1903,6 +1933,30 @@ impl ErgoNoteApp {
         self.tts_done.store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
+    /// Updates the highlighted spoken word from a host TTS range callback (UTF-16 offset into
+    /// the active spoken text, such as Android's `UtteranceProgressListener.onRangeStart`).
+    pub fn mark_tts_char_offset(&mut self, utf16_offset: usize) {
+        if self.tts_state != TtsState::Playing {
+            return;
+        }
+        let mut char_pos = 0usize;
+        let mut seen_utf16 = 0usize;
+        for ch in self.tts_last_text.chars() {
+            if seen_utf16 >= utf16_offset {
+                break;
+            }
+            seen_utf16 += ch.len_utf16();
+            char_pos += 1;
+        }
+        if let Ok(mut sync) = self.tts_sync.lock() {
+            sync.preparing = false;
+            sync.playback_started_at.get_or_insert_with(Instant::now);
+            if !sync.cues.is_empty() {
+                sync.direct_word_index = sync.cues.iter().rposition(|c| c.char_start <= char_pos).or(Some(0));
+            }
+        }
+    }
+
     /// Takes a pending Android native file/image picker MIME request once, for the Java shell.
     pub fn take_android_pick_request(&mut self) -> Option<String> {
         self.android_pick_request.take()
@@ -2141,9 +2195,37 @@ impl ErgoNoteApp {
         Some((block, rewrite))
     }
 
-    /// Handles Android's IME Enter key directly so splitting formatted or empty lines never
+    /// iPadOS only: keeps the software keyboard up while a page is written on, and brings the
+    /// edited line back into view when the keyboard opens and shrinks the page.
+    #[cfg(target_os = "ios")]
+    fn stabilize_ios_keyboard(&mut self, ctx: &Context) {
+        let has_caret = self.editor.as_ref().is_some_and(|ed| ed.caret.is_some());
+        let wants_keyboard = has_caret && !self.show_source && self.dialog.is_none() && self.custom_tags.is_none();
+        let caret = ctx.data(|d| d.get_temp::<(usize, egui::Rect)>(pageedit::caret_screen_pos_id())).map(|(_, rect)| rect);
+        let latched = ctx.data(|d| d.get_temp::<bool>(pageedit::keyboard_ime_latch_id())).unwrap_or(false);
+        let egui_request = ctx.output(|o| o.ime);
+        let (request, latched_next) = keyboard_ime_latch(egui_request, latched, wants_keyboard, caret);
+        ctx.output_mut(|o| o.ime = request);
+        ctx.data_mut(|d| d.insert_temp(pageedit::keyboard_ime_latch_id(), latched_next));
+
+        let bottom = ctx.input(|i| i.raw.safe_area_insets.map_or(0.0, |s| s.0.bottom));
+        let previous = ctx.data(|d| d.get_temp::<f32>(pageedit::keyboard_inset_id())).unwrap_or(0.0);
+        if bottom > previous + 1.0
+            && let Some(block) = self.editor.as_ref().and_then(|ed| ed.caret.as_ref()).map(|c| c.block)
+        {
+            let now = ctx.input(|i| i.time);
+            pageedit::request_center_on_caret(ctx, block, now);
+        }
+        ctx.data_mut(|d| d.insert_temp(pageedit::keyboard_inset_id(), bottom));
+    }
+
+    /// Handles Android/iOS's IME Enter key directly so splitting formatted or empty lines never
     /// depends on synthetic egui `TextEdit` focus or drops `**` delimiters across the break.
+    /// Yields to the word-prediction popup when a suggestion is actively highlighted.
     pub fn apply_ime_enter(&mut self, ctx: &Context) -> bool {
+        if self.prediction_selected.is_some() {
+            return false;
+        }
         if self.ime_paragraph_state().is_none() {
             return false;
         }
@@ -2496,9 +2578,9 @@ impl ErgoNoteApp {
             return;
         }
         if self.pointer == ribbon::Pointer::Write {
-            // Android reports touch pressure for finger taps as well as styluses, so never
-            // auto-switch away from typing mode on Android when the user taps the page.
-            #[cfg(not(target_os = "android"))]
+            // Android and iOS/iPadOS report touch pressure for finger taps as well as styluses, so
+            // never auto-switch away from typing mode on mobile when the user taps the page.
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             if self.stylus.landed().is_some_and(|at| self.page_rect.is_some_and(|page| page.contains(at))) {
                 self.ribbon_act(ribbon::Act::InkPen(self.nib));
                 crate::inkpad::claim_press(ctx);
@@ -2649,7 +2731,8 @@ impl ErgoNoteApp {
     /// Works out the phone-width layout for this frame (`compact.rs`). An opened page fills a
     /// compact window; a window that grows wide again shows the notebooks beside the page.
     fn compact_layout(&mut self, ctx: &Context) {
-        let compact = crate::compact::is_compact(ctx.content_rect().width());
+        let rect = ctx.content_rect();
+        let compact = crate::compact::is_compact_size(rect.width(), rect.height());
         if compact != self.compact {
             self.compact = compact;
             if !compact && self.compact_full_page {
@@ -3612,6 +3695,14 @@ impl ErgoNoteApp {
     }
 
     /// A dropped file asks what to do with it, the way OneNote asks when you insert one.
+    fn dismiss_section_tab(&mut self) {
+        self.section_tab_active = false;
+        if self.ribbon_tab == ribbon::SECTION_TAB {
+            self.ribbon_tab = "Home".to_string();
+        }
+    }
+
+    /// Saves the open page and switches to the chosen section tab, or removes `Matière` once back writing.
     fn attach_dropped(&mut self, ctx: &Context) {
         let files: Vec<PathBuf> = ctx.input(|i| i.raw.dropped_files.iter().map(|f| f.path().to_path_buf()).collect());
         if files.is_empty() {
@@ -4236,7 +4327,8 @@ impl ErgoNoteApp {
                             let width = (galley.size().x + 34.0).clamp(92.0, 250.0);
                             let (rect, resp) = ui.allocate_exact_size(vec2(width, 36.0), Sense::click_and_drag());
                             tab_rects.push((tab.path.clone(), rect));
-                            if resp.drag_started_by(egui::PointerButton::Primary) || (held_long && resp.is_pointer_button_down_on()) {
+                            let ctrl_down = ui.input(|i| i.modifiers.ctrl);
+                            if !ctrl_down && (resp.drag_started_by(egui::PointerButton::Primary) || (held_long && resp.is_pointer_button_down_on())) {
                                 start_drag_tab = Some(tab.path.clone());
                             }
                             if is_dragging {
@@ -4265,22 +4357,39 @@ impl ErgoNoteApp {
                             painter.text(rect.center() + vec2(0.0, 2.0), Align2::CENTER_CENTER, &tab.title, font, text_col);
                             let label = tab.title.clone();
                             resp.widget_info(move || egui::WidgetInfo::selected(egui::WidgetType::Button, true, is_active, label.clone()));
-                            resp.context_menu(|ui| {
-                                draw_node_color_menu(ui, &tab.path, tab.colour, dark, &mut tab_acts);
-                                floating::menu_separator(ui, &tokens);
-                                if floating::menu_row(
-                                    ui,
-                                    Some(floating::Glyph::Mark(crate::ribbon_icons::Mark::Delete)),
-                                    "Supprimer la matière…",
-                                    &tokens,
-                                )
-                                .clicked()
-                                {
-                                    tab_acts.push(Act::Delete(tab.path.clone(), tab.title.clone(), tab.count));
-                                    ui.close();
-                                }
-                            });
-                            if resp.on_hover_text(&tab.title).clicked() && self.dragging_section_tab.is_none() && start_drag_tab.is_none() {
+                            let ctrl_click = resp.clicked() && ctrl_down;
+                            egui::Popup::context_menu(&resp)
+                                .open_memory(if resp.secondary_clicked() || ctrl_click {
+                                    Some(egui::SetOpenCommand::Bool(true))
+                                } else if resp.clicked() {
+                                    Some(egui::SetOpenCommand::Bool(false))
+                                } else {
+                                    None
+                                })
+                                .show(|ui| {
+                                    draw_node_color_menu(ui, &tab.path, tab.colour, dark, &mut tab_acts);
+                                    floating::menu_separator(ui, &tokens);
+                                    if floating::menu_row(ui, Some(floating::Glyph::Icon(Icon::Page)), "Renommer la matière…", &tokens).clicked() {
+                                        tab_acts.push(Act::Rename(tab.path.clone(), tab.title.clone()));
+                                        ui.close();
+                                    }
+                                    if floating::menu_row(
+                                        ui,
+                                        Some(floating::Glyph::Mark(crate::ribbon_icons::Mark::Delete)),
+                                        "Supprimer la matière…",
+                                        &tokens,
+                                    )
+                                    .clicked()
+                                    {
+                                        tab_acts.push(Act::Delete(tab.path.clone(), tab.title.clone(), tab.count));
+                                        ui.close();
+                                    }
+                                });
+                            if resp.on_hover_text(&tab.title).clicked()
+                                && !ctrl_click
+                                && self.dragging_section_tab.is_none()
+                                && start_drag_tab.is_none()
+                            {
                                 clicked_section = Some((tab.path.clone(), tab.first_page.clone()));
                             }
                         }
@@ -4360,12 +4469,14 @@ impl ErgoNoteApp {
             self.open.insert(sec_path.clone());
             self.selected = Some(sec_path.clone());
             let already_in_section = self.editor.as_ref().is_some_and(|e| e.dir.starts_with(&sec_path));
-            if !already_in_section {
-                if let Some(page) = first_page {
-                    self.open_page(&page);
-                } else if let Some(Output::Path(page)) = self.run("node.create", &params(&[("parent", &path_str(&sec_path)), ("kind", "page")])) {
-                    self.open_page(&page);
-                }
+            self.section_tab_active = true;
+            if already_in_section {
+                self.ribbon_tab = ribbon::SECTION_TAB.to_string();
+                self.ribbon_collapsed = false;
+            } else if let Some(page) = first_page {
+                self.open_page(&page);
+            } else if let Some(Output::Path(page)) = self.run("node.create", &params(&[("parent", &path_str(&sec_path)), ("kind", "page")])) {
+                self.open_page(&page);
             }
         }
         if let Some((parent, kind)) = add_section_parent {
@@ -4389,13 +4500,14 @@ impl ErgoNoteApp {
         }
         let t = self.tokens;
         let (tab, source, in_table, has_image) = (self.ribbon_tab.clone(), self.show_source, self.caret_in_table(), self.page_has_image());
+        let has_section = self.section_tab_active && self.current_section(self.session.tree()).is_some();
         let title = self.editor.as_ref().map(|e| e.title.trim().to_owned()).filter(|s| !s.is_empty());
         let mut acts = Vec::new();
         let collapsed = self.ribbon_folded();
         let band = egui::Panel::top("band").frame(egui::Frame::new().fill(t.band)).show_separator_line(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(4.0, 0.0);
             // One row: logo, quick access, tab names, then the controls (issue: save room).
-            let tabs = with_tabs.then_some((tab.as_str(), source, in_table, has_image, collapsed));
+            let tabs = with_tabs.then_some((tab.as_str(), source, in_table, has_image, has_section, collapsed));
             acts.extend(self.title_row(ui, title.as_deref(), tabs));
         });
         self.band_bottom = band.response.rect.max.y;
@@ -4406,7 +4518,7 @@ impl ErgoNoteApp {
     }
 
     /// The band's first row. Anything on it that is not a control moves the window.
-    fn title_row(&mut self, ui: &mut Ui, title: Option<&str>, tabs: Option<(&str, bool, bool, bool, bool)>) -> Vec<ribbon::Act> {
+    fn title_row(&mut self, ui: &mut Ui, title: Option<&str>, tabs: Option<(&str, bool, bool, bool, bool, bool)>) -> Vec<ribbon::Act> {
         const H: f32 = 32.0;
         let mut acts = Vec::new();
         let on = self.tokens.on_band();
@@ -4440,17 +4552,17 @@ impl ErgoNoteApp {
         if self.qat.hidden || !self.qat.below {
             self.quick_access(&mut left, on);
         }
-        if let Some((tab, source, in_table, has_image, collapsed)) = tabs {
+        if let Some((tab, source, in_table, has_image, has_section, collapsed)) = tabs {
             left.add_space(6.0);
             let t = self.tokens;
-            ribbon::tab_names(&mut left, tab, source, in_table, has_image, collapsed, &t, &mut acts);
+            ribbon::tab_names(&mut left, tab, source, in_table, has_image, has_section, collapsed, &t, &mut acts);
         }
         let mut right = ui.new_child(egui::UiBuilder::new().max_rect(row).layout(egui::Layout::right_to_left(egui::Align::Center)));
         if self.frameless {
             self.window_buttons(&mut right, &on);
         }
         right.add_space(6.0);
-        if let Some((_, _, _, _, collapsed)) = tabs {
+        if let Some((_, _, _, _, _, collapsed)) = tabs {
             let t = self.tokens;
             ribbon::fold_button(&mut right, collapsed, &t, &mut acts);
             right.add_space(4.0);
@@ -5305,14 +5417,14 @@ impl ErgoNoteApp {
 
     fn handle_import_zip(&mut self) -> Option<String> {
         self.save_now();
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         {
             self.android_pick_pending = Some(AndroidPickKind::ImportZip);
             self.android_pick_request = Some("application/zip".to_string());
             self.backstage = None;
             return None;
         }
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             let root = self.session.root().to_path_buf();
             if let Some(src) = rfd::FileDialog::new().set_title("Récupérer une sauvegarde (.zip)").add_filter("Archive ZIP", &["zip"]).pick_file() {
@@ -5712,6 +5824,7 @@ impl ErgoNoteApp {
             // With no caret in the page the box shows the base size, as OneNote does.
             pageedit::FontValue::Unavailable => Some("11".to_owned()),
         };
+        let active_sec = self.current_section(self.session.tree()).map(|n| n.info.color);
         let view = ribbon::View {
             split_panes: self.split_panes,
             section_tabs_bar: self.section_tabs_bar,
@@ -5749,6 +5862,8 @@ impl ErgoNoteApp {
             sensitivity: self.sensitivity,
             pressure_available: self.stylus.sample().pen,
             has_page: self.editor.is_some(),
+            has_section: self.section_tab_active && active_sec.is_some(),
+            section_colour: active_sec.flatten(),
             page_marked_unread: self.editor.as_ref().is_some_and(|e| self.unread.contains(&e.dir)),
             painting: self.painter.is_some(),
             style: self.caret_style(ui.ctx()),
@@ -6062,6 +6177,9 @@ impl ErgoNoteApp {
                 if self.ribbon_folded() {
                     self.ribbon_peek = !(self.ribbon_peek && self.ribbon_tab == name);
                 }
+                if name != ribbon::SECTION_TAB {
+                    self.section_tab_active = false;
+                }
                 self.ribbon_tab = name;
             }
             ribbon::Act::ToggleRibbon => self.toggle_ribbon(),
@@ -6110,12 +6228,12 @@ impl ErgoNoteApp {
                     self.say(crate::tl_id!("ui.open_a_page_first"));
                     return;
                 };
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_os = "ios"))]
                 {
                     self.android_pick_pending = Some(AndroidPickKind::Printout(dir));
                     self.android_pick_request = Some("application/pdf".to_string());
                 }
-                #[cfg(not(target_os = "android"))]
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 {
                     let picker = rfd::FileDialog::new().set_title(crate::tl_id!("ui.choose_a_pdf_or_office_document_to_print_out")).add_filter(
                         crate::tl_id!("ui.pdf_and_office_documents"),
@@ -6132,12 +6250,12 @@ impl ErgoNoteApp {
                     return;
                 };
                 let is_picture = matches!(act, ribbon::Act::AddPicture);
-                #[cfg(target_os = "android")]
+                #[cfg(any(target_os = "android", target_os = "ios"))]
                 {
                     self.android_pick_pending = Some(if is_picture { AndroidPickKind::Picture(dir) } else { AndroidPickKind::File(dir) });
                     self.android_pick_request = Some((if is_picture { "image/*" } else { "*/*" }).to_string());
                 }
-                #[cfg(not(target_os = "android"))]
+                #[cfg(not(any(target_os = "android", target_os = "ios")))]
                 {
                     let mut picker = rfd::FileDialog::new().set_title(if is_picture {
                         crate::tl_id!("ui.choose_a_picture")
@@ -6148,7 +6266,11 @@ impl ErgoNoteApp {
                         picker = picker.add_filter(crate::tl_id!("ui.pictures"), &["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg", "jxl"]);
                     }
                     if let Some(file) = picker.pick_file() {
-                        self.dialog = Some(Dialog::FileOptions { dir, files: vec![file] });
+                        if is_picture {
+                            self.add_file(&dir, &file, FileChoice::Copy);
+                        } else {
+                            self.dialog = Some(Dialog::FileOptions { dir, files: vec![file] });
+                        }
                     }
                 }
             }
@@ -6324,11 +6446,15 @@ impl ErgoNoteApp {
             ribbon::Act::Align(align) => self.apply_align(align),
             ribbon::Act::PageDirection(d) => self.apply_page_direction(d),
             ribbon::Act::Embedding(d) => self.apply_embedding(d),
-            ribbon::Act::InkPointer(p) => self.pointer = p,
+            ribbon::Act::InkPointer(p) => {
+                self.pointer = p;
+                self.dismiss_section_tab();
+            }
             ribbon::Act::InkPen(i) => {
                 self.nib = i.min(self.rack.len().saturating_sub(1));
                 self.pointer = ribbon::Pointer::Draw;
                 self.remember_rack();
+                self.dismiss_section_tab();
             }
             ribbon::Act::InkRack(edit) => self.edit_rack(edit),
             ribbon::Act::Table(what) => self.edit_table(what),
@@ -6431,6 +6557,28 @@ impl ErgoNoteApp {
             ribbon::Act::EnhancePicture(mode) => self.enhance_picture(mode),
             ribbon::Act::OcrPicture { speak } => self.start_ocr(speak),
             ribbon::Act::DeleteSelectedPicture => self.delete_selected_picture(),
+            ribbon::Act::SectionColor(colour) => {
+                if let Some(path) = self.current_section(self.session.tree()).map(|n| n.path.clone()) {
+                    self.apply(Act::Color(path, colour));
+                }
+            }
+            ribbon::Act::RenameSection => {
+                if let Some((path, title)) = self.current_section(self.session.tree()).map(|n| (n.path.clone(), n.info.title.clone())) {
+                    self.apply(Act::Rename(path, title));
+                }
+            }
+            ribbon::Act::DeleteSection => {
+                if let Some((path, title, count)) =
+                    self.current_section(self.session.tree()).map(|n| (n.path.clone(), n.info.title.clone(), n.count()))
+                {
+                    self.apply(Act::Delete(path, title, count));
+                }
+            }
+            ribbon::Act::NewSection => {
+                if let Some((parent, kind)) = self.new_section_parent() {
+                    self.apply(Act::AddKind(parent, kind, NodeKind::Section));
+                }
+            }
         }
     }
 
@@ -6578,13 +6726,13 @@ impl ErgoNoteApp {
             self.say(crate::tl_id!("ui.open_a_page_first"));
             return;
         };
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         {
             let _ = format;
             self.android_pick_pending = Some(AndroidPickKind::BoardPhoto(dir));
-            self.android_pick_request = Some("image/*".to_string());
+            self.android_pick_request = Some(if cfg!(target_os = "ios") { "camera/photo" } else { "image/*" }.to_string());
         }
-        #[cfg(not(target_os = "android"))]
+        #[cfg(not(any(target_os = "android", target_os = "ios")))]
         {
             let captured = Self::try_capture_webcam();
             let chosen = captured.or_else(|| {
@@ -6638,7 +6786,7 @@ impl ErgoNoteApp {
         self.say(crate::i18n::format_message_id("ui.name_is_now_a_file_in_this_page_s_folder", &[("name", &name)]));
     }
 
-    #[cfg(not(target_os = "android"))]
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     fn try_capture_webcam() -> Option<PathBuf> {
         #[cfg(target_os = "linux")]
         {
@@ -11054,6 +11202,8 @@ impl ErgoNoteApp {
     fn status_bar(&mut self, ui: &mut Ui) {
         let word_counts = self.page_word_counts(ui.ctx());
         if self.is_simple_mobile() {
+            let rect = ui.ctx().content_rect();
+            let compact_landscape = crate::compact::is_compact_landscape(rect.width(), rect.height());
             let in_page = !self.compact_list_fills() && self.editor.is_some();
             if self.status_is_error && !self.status.trim().is_empty() {
                 egui::Panel::bottom("status").show(ui, |ui| {
@@ -11064,7 +11214,10 @@ impl ErgoNoteApp {
                         );
                     });
                 });
-            } else if in_page && let Some(ed) = self.editor.as_ref() {
+            } else if in_page
+                && !compact_landscape
+                && let Some(ed) = self.editor.as_ref()
+            {
                 let saving = ed.dirty_since.is_some() || ed.saving.is_some();
                 let caption = if saving { "Enregistrement…" } else { "✓ Enregistré" };
                 egui::Panel::bottom("status").show(ui, |ui| {
@@ -11462,6 +11615,19 @@ impl ErgoNoteApp {
             self.frame_edges(ctx);
             return;
         }
+        if self.section_tab_active && self.dialog.is_none() {
+            let clicked_page =
+                self.page_rect.is_some_and(|r| ctx.input(|i| i.pointer.primary_pressed() && i.pointer.interact_pos().is_some_and(|p| r.contains(p))));
+            let typed_text = ctx.input(|i| {
+                !i.modifiers.command
+                    && !i.modifiers.ctrl
+                    && !i.modifiers.alt
+                    && i.events.iter().any(|e| matches!(e, egui::Event::Text(t) if !t.is_empty()))
+            });
+            if clicked_page || typed_text {
+                self.dismiss_section_tab();
+            }
+        }
         self.compact_layout(ctx);
         self.top_bar(ui);
         self.storage_notice(ui);
@@ -11481,6 +11647,8 @@ impl ErgoNoteApp {
         self.eyedropper(ctx);
         self.dialogs(ctx);
         self.show_word_prediction_popup(ctx);
+        #[cfg(target_os = "ios")]
+        self.stabilize_ios_keyboard(ctx);
         self.tts_overlay(ctx);
         self.dictation_overlay(ctx);
         if !self.is_simple_mobile()

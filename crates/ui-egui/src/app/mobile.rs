@@ -55,10 +55,14 @@ impl ErgoNoteApp {
         false
     }
 
-    /// Streamlined smartphone portrait top bar: Back arrow on the left, compact icon-only
-    /// Coffee, Help (?), and Theme (sun/moon) on the right, with zero text overlap and no version label.
+    /// Streamlined smartphone top bar: Back arrow on the left, compact icon-only
+    /// Coffee, Help (?), Floppy, and Theme (sun/moon) on the right, with zero text overlap.
     pub(super) fn mobile_title_band(&mut self, ui: &mut Ui) {
         let on = self.tokens.on_band();
+        let rect = ui.ctx().content_rect();
+        let landscape = crate::compact::is_compact_landscape(rect.width(), rect.height());
+        let btn_h = if landscape { 28.0 } else { 32.0 };
+        let band_margin_y = if landscape { 2 } else { 6 };
         let in_page = !self.compact_list_fills() && self.editor.is_some() && self.backstage.is_none();
         let can_go_up = self.mobile_can_go_up();
         let mut go_up = false;
@@ -75,7 +79,7 @@ impl ErgoNoteApp {
             "ErgoNote".to_string()
         };
         let band = egui::Panel::top("band")
-            .frame(egui::Frame::new().fill(self.tokens.band).inner_margin(egui::Margin::symmetric(8, 6)))
+            .frame(egui::Frame::new().fill(self.tokens.band).inner_margin(egui::Margin::symmetric(8, band_margin_y)))
             .show_separator_line(false)
             .show(ui, |ui| {
                 ui.horizontal(|ui| {
@@ -83,22 +87,23 @@ impl ErgoNoteApp {
                     let total_w = ui.available_width();
                     if can_go_up {
                         // i18n-exempt: arrow glyph for navigating up one folder.
-                        let back = egui::Button::new(egui::RichText::new("←").size(18.0).strong().color(on.text))
+                        let back = egui::Button::new(egui::RichText::new("←").size(if landscape { 16.5 } else { 18.0 }).strong().color(on.text))
                             .fill(on.panel)
                             .stroke(egui::Stroke::new(1.0, on.container_border))
                             .corner_radius(8.0)
-                            .min_size(vec2(36.0, 32.0));
+                            .min_size(vec2(if landscape { 32.0 } else { 36.0 }, btn_h));
                         if ui.add(back).on_hover_text(crate::tl_id!("ui.student_mobile_up")).clicked() {
                             go_up = true;
                         }
                     } else {
-                        ui.add(egui::Image::from_bytes("bytes://ergonote-logo", crate::LOGO_PNG).fit_to_exact_size(vec2(24.0, 24.0)));
+                        let logo_sz = if landscape { 22.0 } else { 24.0 };
+                        ui.add(egui::Image::from_bytes("bytes://ergonote-logo", crate::LOGO_PNG).fit_to_exact_size(vec2(logo_sz, logo_sz)));
                     }
                     let right_reserve = if show_exit_simple { 244.0 } else { 206.0 };
                     let title_max_w = (total_w - right_reserve).max(40.0);
                     ui.add_sized(
-                        vec2(title_max_w, 32.0),
-                        egui::Label::new(egui::RichText::new(&heading).size(15.5).strong().color(on.text)).truncate(),
+                        vec2(title_max_w, btn_h),
+                        egui::Label::new(egui::RichText::new(&heading).size(if landscape { 14.5 } else { 15.5 }).strong().color(on.text)).truncate(),
                     );
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         ui.spacing_mut().item_spacing = vec2(6.0, 0.0);
@@ -171,18 +176,28 @@ impl ErgoNoteApp {
         resp.on_hover_text(tip).clicked()
     }
 
-    /// Simplified single-row top ribbon for smartphone mode (`< 600 pt`): keeps only essential
-    /// formatting, list, native image insertion, drawing toggle and TND comfort options.
+    /// Simplified single-row top ribbon for smartphone mode (portrait & compact landscape):
+    /// keeps edit, text formatting, essential insertion, drawing and reading/search aids on
+    /// one scrollable row with zero complex desktop tabs (no Styles, Labs, or Page Layout).
     pub(super) fn mobile_simple_ribbon(&mut self, ui: &mut Ui) {
         if self.compact_list_fills() || self.editor.is_none() || self.backstage.is_some() || self.dialog.is_some() || self.show_source {
             return;
         }
+        let rect = ui.ctx().content_rect();
+        let landscape = crate::compact::is_compact_landscape(rect.width(), rect.height());
+        let pill_w = if landscape { 32.0 } else { 36.0 };
+        let pill_h = if landscape { 28.0 } else { 32.0 };
+        let title_w = if landscape { 36.0 } else { 40.0 };
+        let ico_sz = if landscape { 17.0 } else { 19.0 };
+        let ribbon_margin_y = if landscape { 3 } else { 5 };
+        let gap_x = if landscape { 5.0 } else { 6.0 };
         let t = self.tokens;
         let style = self.caret_style(ui.ctx());
         let font_sel = self.font_selection(ui.ctx());
         let active_nib = self.rack.get(self.nib).copied().unwrap_or_else(|| ergonote_ink::rack::new_nib(ergonote_ink::Tool::Pen));
         let mut acts: Vec<ribbon::Act> = Vec::new();
         let mut take_photo = false;
+        let mut toggle_search = false;
         let pill_rich = |ui: &mut Ui, label: egui::RichText, active: bool, custom_fill: Option<(Color32, Color32)>| -> egui::Response {
             let (fill, text_col) = match (active, custom_fill) {
                 (_, Some((bg, fg))) => (bg, fg),
@@ -201,7 +216,7 @@ impl ErgoNoteApp {
         // abbreviation: a B, a slanted I, a U with its bar and a highlighter, which a phone
         // shows clearly at this size and a child recognises.
         let mark_pill = |ui: &mut Ui, mark: crate::ribbon_icons::Mark, label: &str, active: bool| -> egui::Response {
-            let (rect, resp) = ui.allocate_exact_size(vec2(36.0, 32.0), Sense::click());
+            let (rect, resp) = ui.allocate_exact_size(vec2(pill_w, pill_h), Sense::click());
             let fill = if active {
                 t.row_selected
             } else if resp.hovered() {
@@ -213,7 +228,12 @@ impl ErgoNoteApp {
             let painter = ui.painter_at(rect);
             painter.rect_filled(rect, 9.0, fill);
             painter.rect_stroke(rect, 9.0, egui::Stroke::new(if active { 1.8 } else { 1.0 }, border), egui::StrokeKind::Inside);
-            crate::ribbon_icons::paint(&painter, egui::Rect::from_center_size(rect.center(), vec2(19.0, 19.0)), mark, mark.color(t.text, t.accent));
+            crate::ribbon_icons::paint(
+                &painter,
+                egui::Rect::from_center_size(rect.center(), vec2(ico_sz, ico_sz)),
+                mark,
+                mark.color(t.text, t.accent),
+            );
             let spoken = label.to_string();
             let enabled = ui.is_enabled();
             resp.widget_info(move || egui::WidgetInfo::selected(egui::WidgetType::Button, enabled, active, spoken.clone()));
@@ -221,7 +241,7 @@ impl ErgoNoteApp {
         };
         // A capital A and a small a: the text style in use, as Office shows a style.
         let title_pill = |ui: &mut Ui, active: bool| -> egui::Response {
-            let (rect, resp) = ui.allocate_exact_size(vec2(40.0, 32.0), Sense::click());
+            let (rect, resp) = ui.allocate_exact_size(vec2(title_w, pill_h), Sense::click());
             let fill = if active {
                 t.row_selected
             } else if resp.hovered() {
@@ -238,14 +258,14 @@ impl ErgoNoteApp {
                 egui::pos2(rect.center().x - 5.0, rect.center().y + 1.0),
                 egui::Align2::CENTER_CENTER,
                 "A",
-                egui::FontId::new(17.0, crate::fonts::bold_family()),
+                egui::FontId::new(if landscape { 15.5 } else { 17.0 }, crate::fonts::bold_family()),
                 col,
             );
             painter.text(
                 egui::pos2(rect.center().x + 8.0, rect.center().y + 4.0),
                 egui::Align2::CENTER_CENTER,
                 "a",
-                egui::FontId::proportional(11.0),
+                egui::FontId::proportional(if landscape { 10.0 } else { 11.0 }),
                 col,
             );
             let enabled = ui.is_enabled();
@@ -259,13 +279,13 @@ impl ErgoNoteApp {
                 (false, Some((b, f))) => (b, f),
                 (false, None) => (t.editor, t.text),
             };
-            let (rect, resp) = ui.allocate_exact_size(vec2(36.0, 32.0), Sense::click());
+            let (rect, resp) = ui.allocate_exact_size(vec2(pill_w, pill_h), Sense::click());
             let fill = if resp.hovered() && !active { crate::theme::mix(bg, fg, 0.12) } else { bg };
             let border = if active { t.accent } else { t.container_border };
             let painter = ui.painter_at(rect);
             painter.rect_filled(rect, 9.0, fill);
             painter.rect_stroke(rect, 9.0, egui::Stroke::new(if active { 1.8 } else { 1.0 }, border), egui::StrokeKind::Inside);
-            let ico_rect = egui::Rect::from_center_size(rect.center(), vec2(19.0, 19.0));
+            let ico_rect = egui::Rect::from_center_size(rect.center(), vec2(ico_sz, ico_sz));
             if use_color_svg && !active {
                 icons::paint_ribbon(ui, ico_rect, icon, fg);
             } else {
@@ -289,45 +309,109 @@ impl ErgoNoteApp {
             (Color32::from_rgb(255, 237, 213), Color32::from_rgb(194, 65, 12))
         };
 
+        let drawing = self.pointer != ribbon::Pointer::Write;
+        let reading_aloud = self.tts_state != TtsState::Stopped;
+        let dictating = self.dictation_state == DictationState::Listening;
+        let ruler_on = self.reading_ruler;
+        let search_active = self.search_open;
+
         egui::Panel::top("mobile-ribbon")
-            .frame(egui::Frame::new().fill(t.panel).inner_margin(egui::Margin::symmetric(8, 5)).stroke(egui::Stroke::new(1.0, t.container_border)))
+            .frame(
+                egui::Frame::new()
+                    .fill(t.panel)
+                    .inner_margin(egui::Margin::symmetric(8, ribbon_margin_y))
+                    .stroke(egui::Stroke::new(1.0, t.container_border)),
+            )
             .show_separator_line(false)
             .show(ui, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                    if mark_pill(ui, crate::ribbon_icons::Mark::Bold, "Gras", font_sel.marks.bold).clicked() {
-                        acts.push(ribbon::Act::Mark("bold"));
-                    }
-                    if mark_pill(ui, crate::ribbon_icons::Mark::Italic, "Italique", font_sel.marks.italic).clicked() {
-                        acts.push(ribbon::Act::Mark("italic"));
-                    }
-                    if mark_pill(ui, crate::ribbon_icons::Mark::Underline, "Souligné", font_sel.marks.underline).clicked() {
-                        acts.push(ribbon::Act::Mark("underline"));
-                    }
-                    let hl_active = font_sel.marks.highlight;
-                    if mark_pill(ui, crate::ribbon_icons::Mark::Highlighter, "Surligné", hl_active).clicked() {
-                        let next = if hl_active { None } else { Some(NodeColor::Yellow) };
-                        acts.push(ribbon::Act::HighlightColor(next));
-                    }
-                    if title_pill(ui, style == "h1").clicked() {
-                        acts.push(ribbon::Act::Block(if style == "h1" { "p" } else { "h1" }));
-                    }
-                    if icon_pill(ui, Icon::ListBullet, style == "bullet", None, false, "Liste à puces").clicked() {
-                        acts.push(ribbon::Act::Block(if style == "bullet" { "p" } else { "bullet" }));
-                    }
-                    if icon_pill(ui, Icon::Picture, false, Some(img_tint), true, "Insérer une image").clicked() {
-                        acts.push(ribbon::Act::AddPicture);
-                    }
-                    if cfg!(target_os = "android") && icon_pill(ui, Icon::Camera, false, Some(cam_tint), false, "Prendre une photo").clicked() {
-                        take_photo = true;
-                    }
-                    let drawing = self.pointer != ribbon::Pointer::Write;
-                    if icon_pill(ui, Icon::Pen, drawing, Some(pen_tint), false, "Dessiner au stylo").clicked() {
-                        let next = if drawing { ribbon::Pointer::Write } else { ribbon::Pointer::Draw };
-                        acts.push(ribbon::Act::InkPointer(next));
-                    }
-                });
+                egui::ScrollArea::horizontal()
+                    .id_salt("mobile-ribbon-scroll")
+                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing = vec2(gap_x, 0.0);
+                            // Edition: Undo / Redo.
+                            if icon_pill(ui, Icon::Undo, false, None, false, "Annuler").clicked() {
+                                acts.push(ribbon::Act::Undo);
+                            }
+                            if icon_pill(ui, Icon::Redo, false, None, false, "Rétablir").clicked() {
+                                acts.push(ribbon::Act::Redo);
+                            }
+                            ui.separator();
+                            // Text formatting: B / I / U / Highlight / Heading / Lists / Todo.
+                            if mark_pill(ui, crate::ribbon_icons::Mark::Bold, "Gras", font_sel.marks.bold).clicked() {
+                                acts.push(ribbon::Act::Mark("bold"));
+                            }
+                            if mark_pill(ui, crate::ribbon_icons::Mark::Italic, "Italique", font_sel.marks.italic).clicked() {
+                                acts.push(ribbon::Act::Mark("italic"));
+                            }
+                            if mark_pill(ui, crate::ribbon_icons::Mark::Underline, "Souligné", font_sel.marks.underline).clicked() {
+                                acts.push(ribbon::Act::Mark("underline"));
+                            }
+                            let hl_active = font_sel.marks.highlight;
+                            if mark_pill(ui, crate::ribbon_icons::Mark::Highlighter, "Surligné", hl_active).clicked() {
+                                let next = if hl_active { None } else { Some(NodeColor::Yellow) };
+                                acts.push(ribbon::Act::HighlightColor(next));
+                            }
+                            if title_pill(ui, style == "h1").clicked() {
+                                acts.push(ribbon::Act::Block(if style == "h1" { "p" } else { "h1" }));
+                            }
+                            if icon_pill(ui, Icon::ListBullet, style == "bullet", None, false, "Liste à puces").clicked() {
+                                acts.push(ribbon::Act::Block(if style == "bullet" { "p" } else { "bullet" }));
+                            }
+                            if icon_pill(ui, Icon::ListNumber, style == "number", None, false, "Liste numérotée").clicked() {
+                                acts.push(ribbon::Act::Block(if style == "number" { "p" } else { "number" }));
+                            }
+                            if icon_pill(ui, Icon::Todo, style == "todo", None, false, "Case à cocher").clicked() {
+                                acts.push(ribbon::Act::Block(if style == "todo" { "p" } else { "todo" }));
+                            }
+                            ui.separator();
+                            // Insert & Draw: Table / Image / Camera / File-PDF / Pen.
+                            if icon_pill(ui, Icon::Table, false, None, false, "Insérer un tableau").clicked() {
+                                acts.push(ribbon::Act::Insert("table"));
+                            }
+                            if icon_pill(ui, Icon::Picture, false, Some(img_tint), true, "Insérer une image").clicked() {
+                                acts.push(ribbon::Act::AddPicture);
+                            }
+                            if cfg!(any(target_os = "android", target_os = "ios"))
+                                && icon_pill(ui, Icon::Camera, false, Some(cam_tint), false, "Prendre une photo").clicked()
+                            {
+                                take_photo = true;
+                            }
+                            if icon_pill(ui, Icon::InsertFile, false, None, false, "Insérer un fichier ou PDF").clicked() {
+                                acts.push(ribbon::Act::AddFile);
+                            }
+                            if icon_pill(ui, Icon::Pen, drawing, Some(pen_tint), false, "Dessiner au stylo").clicked() {
+                                let next = if drawing { ribbon::Pointer::Write } else { ribbon::Pointer::Draw };
+                                acts.push(ribbon::Act::InkPointer(next));
+                            }
+                            ui.separator();
+                            // Aids & tools: Read Aloud / Voice Dictation / Spellcheck / Reading Ruler / Search.
+                            if icon_pill(ui, Icon::ReadAloud, reading_aloud, None, false, "Lire la page à voix haute").clicked() {
+                                acts.push(ribbon::Act::ReadAloud);
+                            }
+                            if icon_pill(ui, Icon::Mic, dictating, None, false, "Dictée vocale").clicked() {
+                                acts.push(ribbon::Act::VoiceDictation);
+                            }
+                            if icon_pill(ui, Icon::SpellCheck, false, None, false, "Vérifier l'orthographe").clicked() {
+                                acts.push(ribbon::Act::CheckOrthography);
+                            }
+                            if icon_pill(ui, Icon::Ruler, ruler_on, None, false, "Règle de lecture").clicked() {
+                                acts.push(ribbon::Act::ToggleReadingRuler);
+                            }
+                            if icon_pill(ui, Icon::Search, search_active, None, false, "Rechercher dans les pages").clicked() {
+                                toggle_search = true;
+                            }
+                        });
+                    });
             });
+        if toggle_search {
+            if self.search_open {
+                self.dismiss_search();
+            } else {
+                self.open_search();
+            }
+        }
         if take_photo {
             self.request_android_camera();
         }
@@ -557,7 +641,9 @@ impl ErgoNoteApp {
             Color32::from_rgb(220, 38, 38),
         ];
 
-        ui.add_space(6.0);
+        let rect = ui.ctx().content_rect();
+        let landscape = crate::compact::is_compact_landscape(rect.width(), rect.height());
+        ui.add_space(if landscape { 3.0 } else { 6.0 });
         ui.horizontal_wrapped(|ui| {
             ui.spacing_mut().item_spacing = vec2(8.0, 6.0);
             let on_band = tokens.on_band();
@@ -565,7 +651,7 @@ impl ErgoNoteApp {
                 let btn = egui::Button::new(egui::RichText::new(crate::tl_id!("ui.student_mobile_new_page")).size(14.0).strong().color(on_band.text))
                     .fill(tokens.accent)
                     .corner_radius(10.0)
-                    .min_size(vec2(0.0, 36.0));
+                    .min_size(vec2(0.0, if landscape { 30.0 } else { 36.0 }));
                 if ui.add(btn).clicked() {
                     acts.push(Act::NewPage(sec));
                 }
@@ -573,7 +659,7 @@ impl ErgoNoteApp {
                 self.new_section_button(ui, acts);
             }
         });
-        ui.add_space(8.0);
+        ui.add_space(if landscape { 4.0 } else { 8.0 });
 
         let mut open_folder: Option<PathBuf> = None;
         let mut open_page: Option<(PathBuf, Option<PathBuf>)> = None;
@@ -603,7 +689,13 @@ impl ErgoNoteApp {
                     for (col_idx, node) in chunk.iter().enumerate() {
                         let idx = row_idx * cols + col_idx;
                         let is_page = node.kind == NodeKind::Page;
-                        let tile_h = if is_page { 86.0 } else { 104.0 };
+                        let tile_h = if landscape {
+                            if is_page { 64.0 } else { 76.0 }
+                        } else if is_page {
+                            86.0
+                        } else {
+                            104.0
+                        };
                         let (rect, resp) = ui.allocate_exact_size(vec2(tile_w, tile_h), Sense::click());
                         let painter = ui.painter_at(rect);
                         let accent = node

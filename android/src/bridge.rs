@@ -5,7 +5,7 @@
 
 use jni::errors::LogErrorAndDefault;
 use jni::objects::{JClass, JObject, JString};
-use jni::sys::{jint, jlong};
+use jni::sys::{jfloat, jint, jlong};
 use jni::{EnvUnowned, JValue, JavaVM, jni_sig, jni_str};
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -18,6 +18,8 @@ pub(crate) enum BridgeEvent {
     VoiceDictated(String),
     ReleaseJson(String),
     TtsDone,
+    TtsWordChar(usize),
+    MouseWheel { x: f32, y: f32, dx: f32, dy: f32 },
     ImeParagraph { sync_gen: i64, text: String, sel_start_utf16: usize, sel_end_utf16: usize },
     ImeDelta { delete_before: usize, insert: String },
     ImeEnter,
@@ -380,6 +382,37 @@ pub extern "system" fn Java_com_ergonote_app_ErgoNoteActivity_nativeOnTtsDone<'c
     unowned_env
         .with_env(|_env| -> jni::errors::Result<()> {
             push_event(BridgeEvent::TtsDone);
+            Ok(())
+        })
+        .resolve::<LogErrorAndDefault>();
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_ergonote_app_ErgoNoteActivity_nativeOnTtsRange<'caller>(
+    mut unowned_env: EnvUnowned<'caller>,
+    _class: JClass<'caller>,
+    char_start: jint,
+) {
+    unowned_env
+        .with_env(|_env| -> jni::errors::Result<()> {
+            push_event(BridgeEvent::TtsWordChar(char_start.max(0) as usize));
+            Ok(())
+        })
+        .resolve::<LogErrorAndDefault>();
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_ergonote_app_ErgoNoteActivity_nativeOnMouseWheel<'caller>(
+    mut unowned_env: EnvUnowned<'caller>,
+    _class: JClass<'caller>,
+    x: jfloat,
+    y: jfloat,
+    dx: jfloat,
+    dy: jfloat,
+) {
+    unowned_env
+        .with_env(|_env| -> jni::errors::Result<()> {
+            push_event(BridgeEvent::MouseWheel { x, y, dx, dy });
             Ok(())
         })
         .resolve::<LogErrorAndDefault>();

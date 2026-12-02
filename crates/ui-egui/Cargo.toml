@@ -51,6 +51,8 @@ fontdb = "0.23"
 # this computer and checks it against the release's SHA-256 before running it. Nothing is sent
 # until the button is pressed.
 ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier", "json"] }
+
+[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
 oar-ocr = { workspace = true }
 ort = { workspace = true }
 

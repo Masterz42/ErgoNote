@@ -2,6 +2,10 @@ use super::*;
 
 pub(crate) const RELEASE_NOTES: &[(&str, &str)] = &[
     (
+        "Nouveau en v2026.12.2 (02/12/2026) - Clavier iPadOS stable, dictionnaire français complet, mode paysage smartphone & lecture vocale",
+        "Correctif du clavier iPadOS : le clavier ne clignote plus et l'écran ne saute plus quand un clavier Bluetooth (Logitech) est débranché, et la ligne en cours d'écriture est recentrée à l'ouverture du clavier. Dictionnaire français Hunspell complet embarqué (environ 500 000 formes) pour la correction hors ligne sur Mac, iPad, Windows et Android. Onglet Matière contextuel en haut du ruban (couleurs, renommage, suppression, nouvelle matière) avec insertion d'image directe, et Ctrl+Clic macOS. Interface smartphone paysage optimisée avec barre d'icônes enrichie sur une seule ligne. Lecture à voix haute Android avec suivi mot à mot en jaune, défilement à la molette sur tablette et simple clic/tap pour écrire. Windows 11 autonome sans dépendance DirectML ni VC++ Runtime. Correctifs iPadOS du pont natif : clics 1:1 au stylet et au doigt, flèches et raccourcis du clavier physique, icône de l'application.",
+    ),
+    (
         "Nouveau en v2026.11.27 (27/11/2026) — Zones de texte personnalisables, ruban Accueil unifié, Émojis saisonniers & Labo",
         "Onglets matières agrandis (suppression au clic droit, réorganisation par glisser-déposer, page vierge auto) ; zones de texte encadrées, personnalisables (contour couleur/épaisseur, fond, suppression rapide) et redimensionnables par les bords ; ruban Accueil unifié (Styles à gauche, Texte de base aligné avec bouton Écrire clignotant pendant le dessin, bloc Dessin & Formes dans Insérer, gros boutons Émojis saisonniers (36 smileys, 42 émojis) et Labo chimie 2D (18 schémas), Mise en page optimisée) ; correctif gomme en mode portrait smartphone.",
     ),

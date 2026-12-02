@@ -14,6 +14,16 @@
     <!-- A phone or a tablet works; neither a touch screen nor a keyboard is required. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
+    <!-- Android 11+ (API 30+) package visibility for system TextToSpeech and voice dictation. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!--
       hasFragileUserData: the notebooks live in the app's own storage, which Android removes with
       the app. With this, Android 10 and later ask on uninstall whether to keep that data.

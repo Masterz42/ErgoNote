@@ -18,9 +18,24 @@
 /// tablets in portrait (600 points and up) keep the desktop layout.
 pub const COMPACT_BELOW: f32 = 600.0;
 
+/// The height, in points, below which a phone in landscape still uses the compact layout.
+/// Tablets in landscape (750+ points tall) keep the desktop layout.
+pub const COMPACT_HEIGHT_BELOW: f32 = 520.0;
+
 /// Whether a window this many points wide uses the compact layout.
 pub fn is_compact(width: f32) -> bool {
     width < COMPACT_BELOW
+}
+
+/// Whether a window of `width` x `height` points uses the compact phone layout (portrait OR
+/// landscape smartphone).
+pub fn is_compact_size(width: f32, height: f32) -> bool {
+    width < COMPACT_BELOW || height < COMPACT_HEIGHT_BELOW
+}
+
+/// Whether the window is a compact smartphone held in landscape orientation.
+pub fn is_compact_landscape(width: f32, height: f32) -> bool {
+    height < COMPACT_HEIGHT_BELOW && width > height
 }
 
 #[cfg(test)]
@@ -29,12 +44,28 @@ mod tests {
 
     #[test]
     fn phones_are_compact_and_tablets_are_not() {
-        // A typical phone in portrait, a small phone, and a phone in landscape.
+        // A typical phone in portrait, a small phone, and a phone in landscape width check.
         assert!(is_compact(360.0));
         assert!(is_compact(412.0));
         assert!(is_compact(599.0));
         // A small tablet in portrait and the desktop window's smallest width.
         assert!(!is_compact(600.0));
         assert!(!is_compact(820.0));
+    }
+
+    #[test]
+    fn phone_landscape_is_compact_while_tablets_and_desktop_are_not() {
+        // Pixel 10 Pro portrait and landscape.
+        assert!(is_compact_size(412.0, 915.0));
+        assert!(!is_compact_landscape(412.0, 915.0));
+        assert!(is_compact_size(915.0, 412.0));
+        assert!(is_compact_landscape(915.0, 412.0));
+        // Tablets in portrait and landscape, plus desktop.
+        assert!(!is_compact_size(600.0, 800.0));
+        assert!(!is_compact_size(820.0, 1180.0));
+        assert!(!is_compact_size(1180.0, 820.0));
+        assert!(!is_compact_size(1200.0, 750.0));
+        assert!(!is_compact_size(1280.0, 720.0));
+        assert!(!is_compact_landscape(1280.0, 720.0));
     }
 }

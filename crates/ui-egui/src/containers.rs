@@ -473,7 +473,8 @@ pub fn show(
         let empty_paper_rect = Rect::from_min_max(empty_area.min, pos2(open_right, empty_area.max.y));
         let empty_paper = ui.interact(empty_paper_rect, ui.id().with("open-paper-empty"), Sense::click());
         let empty_touch = touch_nav.then(|| pageedit::take_touch_edit_trigger_in(ui.ctx(), empty_paper_rect)).flatten();
-        let enter_empty = if touch_nav { empty_touch.is_some() || empty_paper.double_clicked() } else { empty_paper.clicked() };
+        let enter_empty =
+            if touch_nav { empty_touch.is_some() || empty_paper.clicked() || empty_paper.double_clicked() } else { empty_paper.clicked() };
         if enter_empty
             && !selection_was_up
             && let Some(at) = empty_touch.or_else(|| empty_paper.interact_pointer_pos())
@@ -612,7 +613,7 @@ pub fn show(
                     ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
                 }
                 let touch_under = touch_nav.then(|| pageedit::take_touch_edit_trigger_in(ui.ctx(), under_date)).flatten();
-                if if touch_nav { touch_under.is_some() || start.double_clicked() } else { start.clicked() } {
+                if if touch_nav { touch_under.is_some() || start.clicked() || start.double_clicked() } else { start.clicked() } {
                     start_under_date = Some(i);
                 }
             }
@@ -628,7 +629,7 @@ pub fn show(
                 ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
             }
             let touch_hole = touch_nav.then(|| pageedit::take_touch_edit_trigger_in(ui.ctx(), hole)).flatten();
-            if if touch_nav { touch_hole.is_some() || start.double_clicked() } else { start.clicked() } {
+            if if touch_nav { touch_hole.is_some() || start.clicked() || start.double_clicked() } else { start.clicked() } {
                 start_in = Some(i);
             }
         }
@@ -1728,7 +1729,7 @@ pub fn show(
     // or when it landed in a box's own margin.
     let paper_touch =
         touch_nav.then(|| pageedit::take_touch_edit_trigger_in(ui.ctx(), Rect::from_min_max(area.min, pos2(open_right, bottom)))).flatten();
-    let enter_paper = if touch_nav { paper_touch.is_some() || paper.double_clicked() } else { paper.clicked() };
+    let enter_paper = if touch_nav { paper_touch.is_some() || paper.clicked() || paper.double_clicked() } else { paper.clicked() };
     if enter_paper
         && !selection_was_up
         && let Some(at) = paper_touch.or_else(|| paper.interact_pointer_pos())
@@ -1744,17 +1745,6 @@ pub fn show(
         out.changed.blocks = true;
         out.boxes = true;
         ui.ctx().request_repaint();
-    } else if touch_nav
-        && !pageedit::touch_single_tap_suppressed(ui.ctx())
-        && paper.clicked()
-        && !paper.double_clicked()
-        && caret.is_some()
-        && let Some(at) = paper.interact_pointer_pos()
-        && at.y < bottom
-        && !frames.iter().any(|f| f.expand(3.0).contains(at))
-    {
-        *caret = None;
-        out.changed.caret = true;
     }
     if paper.hovered() && at_open_paper(ui, &frames) {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Text);
@@ -1770,7 +1760,7 @@ pub fn show(
     let below_rect = Rect::from_min_max(under.min, pos2(open_right, under.max.y));
     let below = ui.interact(below_rect, ui.id().with("open-paper-below"), Sense::click());
     let below_touch = touch_nav.then(|| pageedit::take_touch_edit_trigger_in(ui.ctx(), below_rect)).flatten();
-    let enter_below = if touch_nav { below_touch.is_some() || below.double_clicked() } else { below.clicked() };
+    let enter_below = if touch_nav { below_touch.is_some() || below.clicked() || below.double_clicked() } else { below.clicked() };
     if enter_below {
         out.changed.caret = true;
         match below_touch.or_else(|| below.interact_pointer_pos()) {
@@ -1797,9 +1787,6 @@ pub fn show(
         if touch_nav && let Some(c) = caret.as_ref() {
             pageedit::request_center_on_caret(ui.ctx(), c.block, touch_now);
         }
-    } else if touch_nav && !pageedit::touch_single_tap_suppressed(ui.ctx()) && below.clicked() && !below.double_clicked() && caret.is_some() {
-        *caret = None;
-        out.changed.caret = true;
     }
     if below.hovered() {
         ui.ctx().set_cursor_icon(egui::CursorIcon::Text);

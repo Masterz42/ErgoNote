@@ -26,8 +26,11 @@ pub const PADDLE_LATIN_DICT_URL: &str = "https://huggingface.co/monkt/paddleocr-
 const DETECTION_FILE: &str = "text-detection-ssfbcj81.rten";
 const RECOGNITION_FILE: &str = "text-rec-checkpoint-s52qdbqt.rten";
 const TESS_FRA_FILE: &str = "fra.traineddata";
+#[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
 const PADDLE_DET_FILE: &str = "ppocr_v3_det.onnx";
+#[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
 const PADDLE_LATIN_REC_FILE: &str = "ppocr_v5_latin_rec.onnx";
+#[cfg_attr(not(any(target_os = "linux", target_os = "macos")), allow(dead_code))]
 const PADDLE_LATIN_DICT_FILE: &str = "ppocr_v5_latin_dict.txt";
 
 /// A positioned editable text zone extracted from a PDF page or scanned image.
@@ -1201,8 +1204,8 @@ fn ocrs_extract_document(bytes: &[u8]) -> Result<OcrDocument, String> {
     Ok(OcrDocument { source_label: "OCR intégré (Rust)", aspect_ratio: safe_aspect_ratio(img_w, img_h), blocks, plain_text })
 }
 
-/// PaddleOCR PP-OCRv5 Latin/French extraction via `oar-ocr` (ONNX Runtime) on desktop.
-#[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+/// PaddleOCR PP-OCRv5 Latin/French extraction via `oar-ocr` (ONNX Runtime) on Linux/macOS.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn paddle_oar_extract(bytes: &[u8]) -> Option<OcrDocument> {
     let dir = cache_dir();
     let det_path = dir.join(PADDLE_DET_FILE);
@@ -1288,7 +1291,7 @@ pub fn extract_document(page_dir: &Path, image_src: &str, image_bytes: &[u8]) ->
             Err(err) => log::warn!("Native OCR failed, falling back: {err}"),
         }
     }
-    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(doc) = paddle_oar_extract(image_bytes) {
         return Ok(doc);
     }
@@ -1313,7 +1316,7 @@ pub fn recognize_bytes(bytes: &[u8]) -> Result<String, String> {
             Err(err) => log::warn!("Native OCR failed, falling back: {err}"),
         }
     }
-    #[cfg(any(target_os = "linux", target_os = "windows", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     if let Some(doc) = paddle_oar_extract(bytes) {
         return Ok(doc.plain_text);
     }

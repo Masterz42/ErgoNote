@@ -25,12 +25,12 @@ type_complexity = "allow"
 
 [dependencies]
 log = { workspace = true }
+egui = { workspace = true }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 ergonote-engine = { workspace = true }
 ergonote-model = { workspace = true }
 ergonote-store = { workspace = true }
 ergonote-ui-egui = { workspace = true }
-egui = { workspace = true }
 eframe = { workspace = true, default-features = false, features = ["default_fonts", "wgpu"] }
 time = { workspace = true }

@@ -52,6 +52,7 @@ const LAYERS: &[(&str, u8)] = &[
     ("ergonote-import", 3),
     ("ergonote-engine", 4),
     ("ergonote-mcp", 5),
+    ("ergonote-ffi", 5),
     ("ergonote-ui-egui", 6),
     ("ergonote-setup", 6),
     ("ergonote", 7),

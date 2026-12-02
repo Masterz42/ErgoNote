@@ -55,6 +55,8 @@ public class ErgoNoteActivity extends NativeActivity {
     private static native void nativeOnImeDelta(int deleteBefore, String insertText);
     private static native void nativeOnImeKey(int keyKind);
     private static native void nativeOnTtsDone();
+    private static native void nativeOnTtsRange(int charStart);
+    private static native void nativeOnMouseWheel(float x, float y, float dx, float dy);
 
     private ImeProxyView imeView;
     private boolean imeVisible = false;
@@ -64,6 +66,7 @@ public class ErgoNoteActivity extends NativeActivity {
     private android.webkit.WebView activePrintWebView;
     private TextToSpeech tts;
     private boolean ttsReady = false;
+    private final java.util.concurrent.ConcurrentHashMap<String, Integer> ttsChunkOffsets = new java.util.concurrent.ConcurrentHashMap<>();
     private String pendingTtsText;
     private String pendingTtsLocale;
     private float pendingTtsRate = 1.0f;
@@ -74,6 +77,19 @@ public class ErgoNoteActivity extends NativeActivity {
         imeView = new ImeProxyView(this);
         addContentView(imeView, new FrameLayout.LayoutParams(1, 1));
         imeView.requestFocus();
+    }
+
+    @Override
+    public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        if (event != null && event.getActionMasked() == MotionEvent.ACTION_SCROLL) {
+            float vscroll = event.getAxisValue(MotionEvent.AXIS_VSCROLL);
+            float hscroll = event.getAxisValue(MotionEvent.AXIS_HSCROLL);
+            if (vscroll != 0.0f || hscroll != 0.0f) {
+                nativeOnMouseWheel(event.getX(), event.getY(), -hscroll, vscroll);
+                return true;
+            }
+        }
+        return super.dispatchGenericMotionEvent(event);
     }
 
     @Override
@@ -108,11 +124,22 @@ public class ErgoNoteActivity extends NativeActivity {
                             if (ttsReady && tts != null) {
                                 tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                                     @Override
-                                    public void onStart(String utteranceId) {}
+                                    public void onStart(String utteranceId) {
+                                        Integer base = ttsChunkOffsets.get(utteranceId);
+                                        nativeOnTtsRange(base != null ? base : 0);
+                                    }
+
+                                    @Override
+                                    public void onRangeStart(String utteranceId, int start, int end, int frame) {
+                                        Integer base = ttsChunkOffsets.get(utteranceId);
+                                        nativeOnTtsRange((base != null ? base : 0) + Math.max(0, start));
+                                    }
 
                                     @Override
                                     public void onDone(String utteranceId) {
-                                        nativeOnTtsDone();
+                                        if ("ergonote-tts".equals(utteranceId)) {
+                                            nativeOnTtsDone();
+                                        }
                                     }
 
                                     @Override
@@ -124,6 +151,11 @@ public class ErgoNoteActivity extends NativeActivity {
                                     speakPendingTts();
                                 }
                             } else {
+                                android.util.Log.e("ErgoNote", "TextToSpeech init failed: status=" + status);
+                                if (tts != null) {
+                                    tts.shutdown();
+                                    tts = null;
+                                }
                                 pendingTtsText = null;
                                 nativeOnTtsDone();
                             }
@@ -146,7 +178,41 @@ public class ErgoNoteActivity extends NativeActivity {
             tts.setLanguage(Locale.forLanguageTag(pendingTtsLocale));
         }
         tts.setSpeechRate(pendingTtsRate);
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ergonote-tts");
+        ttsChunkOffsets.clear();
+        int maxLen = Math.max(1000, TextToSpeech.getMaxSpeechInputLength() - 100);
+        int start = 0;
+        int len = text.length();
+        int chunkIndex = 0;
+        while (start < len) {
+            int end = Math.min(len, start + maxLen);
+            if (end < len) {
+                int split = end;
+                while (split > start + (maxLen / 2)) {
+                    char ch = text.charAt(split - 1);
+                    if (Character.isWhitespace(ch) || ch == '.' || ch == '!' || ch == '?' || ch == '\n') {
+                        break;
+                    }
+                    split--;
+                }
+                if (split > start + (maxLen / 2)) {
+                    end = split;
+                }
+            }
+            String chunk = text.substring(start, end);
+            boolean isFirst = (chunkIndex == 0);
+            boolean isLast = (end >= len);
+            String utteranceId = isLast ? "ergonote-tts" : ("ergonote-tts-" + chunkIndex);
+            ttsChunkOffsets.put(utteranceId, start);
+            int mode = isFirst ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
+            int res = tts.speak(chunk, mode, null, utteranceId);
+            if (res == TextToSpeech.ERROR) {
+                android.util.Log.e("ErgoNote", "TextToSpeech speak returned ERROR for chunk " + chunkIndex);
+                nativeOnTtsDone();
+                return;
+            }
+            start = end;
+            chunkIndex++;
+        }
     }
 
     public void stopTts() {

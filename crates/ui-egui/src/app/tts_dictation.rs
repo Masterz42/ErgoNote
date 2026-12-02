@@ -164,14 +164,14 @@ impl ErgoNoteApp {
         cues
     }
 
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn alnum_norm(s: &str) -> String {
         s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
     }
 
     /// Maps millisecond-accurate `WordBoundary` events (`start\tend\tword` TSV) onto existing
     /// `TtsWordCue`s (preserving block/caret/drawn coordinates for page highlighting).
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn apply_word_boundary_tsv(cues: &mut [TtsWordCue], tsv: &str, audio_offset_sec: f32) -> bool {
         let mut wb: Vec<(f32, f32, String)> = Vec::new();
         for line in tsv.lines() {
@@ -263,7 +263,7 @@ impl ErgoNoteApp {
     }
 
     /// Parses a standard RIFF WAVE file in pure Rust and returns its exact audio duration in seconds.
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn wav_duration_secs(bytes: &[u8]) -> Option<f32> {
         if bytes.len() < 12 || &bytes[0..4] != b"RIFF" || &bytes[8..12] != b"WAVE" {
             return None;
@@ -294,7 +294,7 @@ impl ErgoNoteApp {
         (bytes.len() >= 128).then(|| bytes.len() as f32 / 6000.0)
     }
 
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn rescale_tts_cues(cues: &mut [TtsWordCue], actual_total_sec: f32, audio_offset_sec: f32) {
         let Some(orig_total) = cues.last().map(|c| c.end_sec) else { return };
         if actual_total_sec <= 0.05 || orig_total <= 0.001 {
@@ -307,7 +307,7 @@ impl ErgoNoteApp {
         }
     }
 
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn parse_vtt_timestamp_secs(ts: &str) -> Option<f32> {
         let clean = ts.split_whitespace().next()?;
         let mut parts: Vec<&str> = clean.split(':').collect();
@@ -319,7 +319,7 @@ impl ErgoNoteApp {
     }
 
     /// Re-aligns existing word cues onto WebVTT sentence intervals while keeping page coordinates.
-    #[cfg_attr(target_os = "android", allow(dead_code))]
+    #[cfg_attr(any(target_os = "android", target_os = "ios"), allow(dead_code))]
     pub(super) fn apply_vtt_to_cues(vtt: &str, cues: &mut [TtsWordCue], audio_offset_sec: f32) -> bool {
         if cues.is_empty() {
             return false;
@@ -408,14 +408,16 @@ impl ErgoNoteApp {
         self.tts_last_text = clean.clone();
         self.tts_words = initial_cues.clone();
         if let Ok(mut sync) = self.tts_sync.lock() {
+            let async_host = cfg!(any(target_os = "linux", target_os = "windows", target_os = "android"));
             *sync = TtsSync {
-                preparing: cfg!(any(target_os = "linux", target_os = "windows")),
-                playback_started_at: if cfg!(any(target_os = "linux", target_os = "windows")) { None } else { Some(Instant::now()) },
+                preparing: async_host,
+                playback_started_at: if async_host { None } else { Some(Instant::now()) },
                 elapsed_before_pause: 0.0,
                 cues: initial_cues.clone(),
                 direct_word_index: None,
             };
         }
+        self.pending_speech_cmd = None;
         self.pending_speech = Some(clean.clone());
         let speed = self.tts_speed;
         let lang = self.spell_lang;
@@ -722,7 +724,7 @@ asyncio.run(main())";
                 done_slot.store(true, std::sync::atomic::Ordering::SeqCst);
             });
         }
-        #[cfg(all(target_os = "android", not(test)))]
+        #[cfg(all(any(target_os = "android", target_os = "ios"), not(test)))]
         {
             let _ = (&clean, speed, lang, pid_slot, done_slot, stop_flag, paused_flag, initial_cues);
             if let Ok(mut sync) = sync_arc.lock() {
@@ -731,7 +733,7 @@ asyncio.run(main())";
                 sync.playback_started_at = Some(Instant::now());
             }
         }
-        #[cfg(any(test, target_arch = "wasm32", target_os = "ios"))]
+        #[cfg(any(test, target_arch = "wasm32"))]
         {
             let _ = (&clean, speed, lang, pid_slot, done_slot, stop_flag, paused_flag, sync_arc, initial_cues);
         }
@@ -750,7 +752,7 @@ asyncio.run(main())";
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
             let _ = std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags(CREATE_NO_WINDOW).status();
         }
-        #[cfg(any(test, target_arch = "wasm32", target_os = "android"))]
+        #[cfg(any(test, target_arch = "wasm32", target_os = "android", target_os = "ios"))]
         let _ = pid;
     }
 
@@ -974,7 +976,7 @@ asyncio.run(main())";
         }
         self.pending_speech_cmd = Some("stop");
         let pid = self.tts_pid.swap(0, Ordering::SeqCst);
-        #[cfg(all(unix, not(test)))]
+        #[cfg(all(unix, not(test), not(target_os = "android"), not(target_os = "ios")))]
         {
             if pid > 0 {
                 let s = pid.to_string();
@@ -989,7 +991,7 @@ asyncio.run(main())";
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
             let _ = std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags(CREATE_NO_WINDOW).status();
         }
-        #[cfg(any(test, target_arch = "wasm32", target_os = "android"))]
+        #[cfg(any(test, target_arch = "wasm32", target_os = "android", target_os = "ios"))]
         let _ = pid;
     }
 
@@ -1928,7 +1930,7 @@ asyncio.run(main())";
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
             let _ = std::process::Command::new("taskkill").args(["/PID", &pid.to_string(), "/T", "/F"]).creation_flags(CREATE_NO_WINDOW).status();
         }
-        #[cfg(any(test, target_arch = "wasm32", target_os = "android"))]
+        #[cfg(any(test, target_arch = "wasm32", target_os = "android", target_os = "ios"))]
         let _ = pid;
         if cancel {
             self.say("Dictée vocale annulée.");
