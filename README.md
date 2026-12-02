@@ -5,7 +5,7 @@
 **Cahier numérique scolaire adapté aux élèves TND**  
 *(DYS, TDAH, troubles du graphisme et des apprentissages - 100 % gratuit, hors ligne et sans pub)*
 
-[![Version](https://img.shields.io/badge/Version-v2026.11.27-2f5fb3?style=for-the-badge)](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.11.27)
+[![Version](https://img.shields.io/badge/Version-v2026.12.2-2f5fb3?style=for-the-badge)](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.12.2)
 [![Téléchargements](https://img.shields.io/github/downloads/Masterz42/ErgoNote/total?style=for-the-badge&label=T%C3%A9l%C3%A9chargements&color=2f5fb3)](https://github.com/Masterz42/ErgoNote/releases)
 [![Site officiel](https://img.shields.io/badge/Site-Pr%C3%A9sentation-16a34a?style=for-the-badge)](https://masterz42.github.io/ErgoNote/)
 [![Offrir un café](https://img.shields.io/badge/Soutien-Offrir%20un%20caf%C3%A9%20%E2%98%95-b45309?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/ergonote)
@@ -16,7 +16,7 @@
 
 ---
 
-## Aperçu en images (`v2026.11.27`)
+## Aperçu en images (`v2026.12.2`)
 
 <div align="center">
   <a href="https://masterz42.github.io/ErgoNote/" title="Ouvrir le site de présentation d'ErgoNote">
@@ -43,17 +43,17 @@
 
 ---
 
-## Téléchargement (`v2026.11.27`)
+## Téléchargement (`v2026.12.2`)
 
 | Plateforme | Téléchargement direct | Notes |
 |---|---|---|
-| **Windows (`x86_64`)** | [ErgoNote-v2026.11.27-Windows-x86_64.exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe) | Exécutable autonome pour PC scolaire |
-| **macOS (`Apple Silicon`)** | [ErgoNote-v2026.11.27-macOS-arm64.dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-macOS-arm64.dmg) | Glisser dans Applications · 1er lancement : clic droit puis *Ouvrir* |
-| **Android (Smartphone & Tablette)** | [ErgoNote-v2026.11.27-Android.apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Android.apk) | Signé `v1+v2+v3` + Scanner ML Kit + OCR embarqué |
-| **Linux (`x86_64`)** | [Paquet `.deb`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb) · [AppImage portable](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage) · [Archive `.tar.gz`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz) · [Binaire natif](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64) | Paquet Ubuntu/Debian, AppImage, portable ou exécutable direct |
+| **Windows (`x86_64`)** | [ErgoNote-v2026.12.2-Windows-x86_64.exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-Windows-x86_64.exe) | Exécutable autonome Windows 11/10 sans dépendance VC++/DirectML |
+| **macOS (`Apple Silicon`)** | [ErgoNote-v2026.12.2-macOS-arm64.dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-macOS-arm64.dmg) | Glisser dans Applications · 1er lancement : clic droit puis *Ouvrir* |
+| **Android (Smartphone & Tablette)** | [ErgoNote-v2026.12.2-Android.apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-Android.apk) | Signé `v1+v2+v3` + Scanner ML Kit + Mode paysage optimisé |
+| **Linux (`x86_64`)** | [Paquet `.deb`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ergonote_2026.12.2_amd64.deb) · [AppImage portable](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-Linux-x86_64.AppImage) · [Archive `.tar.gz`](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-Linux-x86_64.tar.gz) · [Binaire natif](https://github.com/Masterz42/ErgoNote/releases/download/v2026.12.2/ErgoNote-v2026.12.2-Linux-x86_64) | Paquet Ubuntu/Debian, AppImage, portable ou exécutable direct |
 
 <details>
-<summary><b>Versions précédentes (3 dernières conservées : v2026.11.26, v2026.11.25, v2026.11.24)</b></summary>
+<summary><b>Versions précédentes (3 dernières conservées : v2026.11.27, v2026.11.26, v2026.11.25)</b></summary>
 
 <br/>
 
@@ -61,9 +61,9 @@ ErgoNote conserve les **3 versions précédentes** en téléchargement direct po
 
 | Version | Date | Windows (`x86_64`) | Linux (`x86_64`) | Android (`.apk`) | Notes |
 |---|---|---|---|---|---|
+| **`v2026.11.27`** | 27/11/2026 | [Windows .exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Windows-x86_64.exe) | [.deb](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ergonote_2026.11.27_amd64.deb) · [AppImage](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.AppImage) · [.tar.gz](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64.tar.gz) · [binaire](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Linux-x86_64) | [Android .apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-Android.apk) | [v2026.11.27](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.11.27) · [macOS .dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.27/ErgoNote-v2026.11.27-macOS-arm64.dmg) |
 | **`v2026.11.26`** | 26/11/2026 | [Windows .exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Windows-x86_64.exe) | [.deb](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ergonote_2026.11.26_amd64.deb) · [.tar.gz](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Linux-x86_64.tar.gz) · [binaire](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Linux-x86_64) | [Android .apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-Android.apk) | [v2026.11.26](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.11.26) · [macOS .dmg](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.26/ErgoNote-v2026.11.26-macOS-arm64.dmg) |
 | **`v2026.11.25`** | 25/11/2026 | [Windows .exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.25/ErgoNote-v2026.11.25-Windows-x86_64.exe) | [.deb](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.25/ergonote_2026.11.25_amd64.deb) · [.tar.gz](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.25/ErgoNote-v2026.11.25-Linux-x86_64.tar.gz) · [binaire](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.25/ErgoNote-v2026.11.25-Linux-x86_64) | [Android .apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.25/ErgoNote-v2026.11.25-Android.apk) | [v2026.11.25](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.11.25) |
-| **`v2026.11.24`** | 24/11/2026 | [Windows .exe](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.24/ErgoNote-v2026.11.24-Windows-x86_64.exe) | [.deb](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.24/ergonote_2026.11.24_amd64.deb) · [.tar.gz](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.24/ErgoNote-v2026.11.24-Linux-x86_64.tar.gz) · [binaire](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.24/ErgoNote-v2026.11.24-Linux-x86_64) | [Android .apk](https://github.com/Masterz42/ErgoNote/releases/download/v2026.11.24/ErgoNote-v2026.11.24-Android.apk) | [v2026.11.24](https://github.com/Masterz42/ErgoNote/releases/tag/v2026.11.24) |
 
 > **Astuce Android / Tablette Lenovo** : autorisez *Installer des applis inconnues* pour votre navigateur ou gestionnaire de fichiers ; si *Google Play Protect* affiche un avertissement « Appli non reconnue », touchez **Plus de détails → Installer quand même**. Pour revenir vers une version plus ancienne, exportez d'abord vos classeurs en `.zip` puis désinstallez l'application.
 
@@ -98,16 +98,18 @@ Conçu pour remplacer les interfaces surchargées par un **classeur numérique c
 
 ---
 
-## Nouveautés `v2026.11.27`
+## Nouveautés `v2026.12.2`
 
-- **Zones de texte encadrées et personnalisables** : contour (sans contour, fin, moyen, épais et 16 couleurs), fond (transparent ou 16 couleurs douces), redimensionnement par les bords gauche et droit, suppression en un clic. Une nouvelle zone s'ouvre déjà encadrée et prête à écrire.
-- **Onglets de matières agrandis et réorganisables** : onglets plus lisibles (`36 px`, police `15 pt`, liseré couleur), déplacement par appui long et glisser-déposer avec ordre conservé, et clic droit pour changer la couleur ou supprimer une matière. Une nouvelle matière ouvre automatiquement une page vierge.
-- **Ruban `Accueil` unifié** : `Styles` à gauche, `Texte de base` sur 3 lignes alignées, bouton `Écrire` qui clignote doucement pendant le dessin, dessin regroupé dans `Insérer`, gros boutons `Émojis` (première ligne saisonnière) et `Labo` (schémas de chimie), et `Mise en page` en grille 2×2.
-- **Correctif gomme sur smartphone en portrait** : l'effacement suit tous les mouvements du doigt avec un rayon adapté au tactile et un aperçu annulaire, plus un bouton `Effacer` annulable.
-- **Qualité et traductions** : nettoyage de 10 fonctions inutilisées et de 135 blocs de tests obsolètes, traductions FR/EN complètes (1 268 identifiants) et notes de version intégrées.
+- **Dictionnaire français Hunspell complet embarqué** : correction orthographique hors ligne (~500 000 formes) directement disponible sur macOS, Windows, Android et iPadOS sans dictionnaire système requis.
+- **Onglet contextuel `Matière` & insertion d'image directe** : choix parmi 16 couleurs, renommage et suppression au clic sur l'onglet (et `Ctrl+Clic` sur macOS), disparition automatique dès la reprise d'écriture ou du bouton `Écrire`, et insertion d'image sans notification superflue.
+- **Android smartphone paysage & confort tactile** : barre d'outils enrichie sur une seule ligne (Annuler/Rétablir, Gras/Italique/Souligné/Surligneur/Titre/Puces/Numéros/Cases, Tableau/Image/Photo/PDF/Stylo, Lecture/Dictée/Orthographe/Règle/Recherche), simple clic/tap pour écrire immédiatement et défilement à la molette sur tablette.
+- **Lecture à voix haute Android synchronisée** : correction du lancement et suivi mot à mot du surligneur jaune en temps réel avec la voix.
+- **Windows 11 autonome & iPadOS** : `.exe` sans dépendance `directml.dll` / VC++ Runtime ; clavier iPadOS stabilisé et alignement tactile 1:1.
 
 <details>
-<summary><b>Historique complet (v1.0 à v2026.11.26)</b></summary>
+<summary><b>Historique complet (v1.0 à v2026.11.27)</b></summary>
+
+- **`v2026.11.27` (27/11/2026)** : zones de texte encadrées et personnalisables, onglets matières agrandis et réorganisables, ruban *Accueil* unifié (Styles, Texte, Écrire clignotant, Émojis saisonniers, Labo chimie 2D), correctif gomme portrait.
 
 - **`v2026.11.26` (26/11/2026)** : première version macOS Apple Silicon (`.dmg`), scanner intelligent et OCR Google ML Kit sur Android, rognage tactile direct sur l'image, compteur de mots dynamique et zone de texte prête à écrire.
 
